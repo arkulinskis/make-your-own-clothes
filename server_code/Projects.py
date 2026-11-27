@@ -13,9 +13,11 @@ import anvil.tables as tables
 
 from . import common as C
 from . import DemoData
+from . import Lifetime
 
 MAX_BYTES = 300000
 PID_RE = re.compile(r"^p[0-9a-f]{8,40}$")
+PAID_PATTERNS = {"shirt", "jacket"}   # lifetime access (client: my.PAID_PATTERNS); fit changes too (save_project)
 PATTERNS = {"tee", "shirt", "waistcoat", "jacket", "aline", "circle", "trousers", "shift", "kimono", "tote", "block", "custom"}
 STATUSES = {"drafting", "cutting", "sewing", "done"}
 KEYS = ["pid", "code", "title", "pattern", "figure", "size", "m", "opts", "edits", "extraSeams", "places", "fabric", "cloth", "sa",
@@ -146,6 +148,12 @@ def save_project(p):
     r = app_tables.projects.get(pid=data["pid"])
     if r is not None and r["owner"] != me:
         return C.fail("That project belongs to someone else. Make a copy instead.")
+    if not Lifetime.unlocked(me):   # always unlocked while the gate is off (no Stripe key)
+        if r is None and data["pattern"] in PAID_PATTERNS:
+            return C.fail(Lifetime.LOCKED_MESSAGE)
+        had = set(f.get("id") for f in ((r["data"] or {}).get("fit") or [] if r is not None else []))
+        if any(f["id"] not in had for f in data["fit"]):   # a new fit change
+            return C.fail(Lifetime.LOCKED_MESSAGE)
     now = C.now()
     cols = dict(code=data["code"], title=data["title"], pattern=data["pattern"], fabric=data["fabric"], status=data["status"], data=data, updated=now)
     if r is None:

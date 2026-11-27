@@ -105,6 +105,11 @@ contact_shared, reviewed, reviewed_by), **bid_messages** (bid, request, sender, 
 - **Printing** (my-draw.js): tileGrid() leaves out tiles no piece's box touches, matchMarks() draws half-diamonds on joins
   between printed pages (once, in pattern space; each page's viewBox clips it), `opts.testOnly` prints the intro page only.
 - Timers: never `Timer()` in code (it doesn't tick unless placed on a form): use `my.Later`.
+- **Gate a new paid feature (lifetime $34):** client handler starts with `if not lifetime.gate("Feature name"): return`
+  (`from ... import lifetime`); the server checks `if not Lifetime.unlocked(me): return C.fail(Lifetime.LOCKED_MESSAGE)`;
+  list it in `server_code/lifetime_config.py` PAID. Paid patterns: `my.PAID_PATTERNS` (client) and
+  `Projects.PAID_PATTERNS` (server) must match. Never gate the commission board (Tailors.py, Pages/Tailor, Requests,
+  Request). Gate off (no App Secret `stripe_secret_key`) = everything free, as before.
 
 ## Gotchas
 

@@ -81,6 +81,16 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
 - **Feedback** (older messages), **Users**, **Demo data** (eleven fictional members' garments incl. a shirt and a jacket,
   three open requests with quotes from demo tailors, one quote and one message waiting for review).
 
+## Lifetime access ($34)
+
+One payment unlocks the paid features for good. **Off until the App Secret `stripe_secret_key` is set**: until then
+everything stays free and nothing shows a price. Setup: `APP_MAKER/money/lifetime/STRIPE_SETUP.md`.
+- **Free:** every other pattern drafted from your measurements, the 3D test-fit, the cutting plan, SVG files, the test square, and the whole commission board (tailor quotes, messages).
+- **Paid:** the Dispatch Shirt and Embassy Jacket patterns (new garments), fit changes (redraft from your test garment), printing the pattern on tiled pages.
+- Where: `my.PAID_PATTERNS` + `my.begin`, Pages/Studio `apply_button_click` (fit changes) and `print_button_click` (tiled print; page-only, the browser prints), server `Projects.save_project` (refuses a new shirt/jacket garment, also via `clone_project`, and new fit changes without lifetime access). Garments made before the gate keep working; Profile -> Lifetime access (only with the key); Admin -> Lifetime sales ($34).
+  Shared code: `server_code/Lifetime.py`, `client_code/lifetime.py`, `Dialogs/LifetimeOffer`, `Dialogs/LifetimeSales`
+  (same in every app, don't edit here); this app's wording: `server_code/lifetime_config.py`.
+
 ## Setting it up in Anvil (once)
 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/make-your-own-clothes`.

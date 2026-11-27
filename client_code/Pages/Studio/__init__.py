@@ -6,7 +6,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import StudioTemplate
-from ... import my, router, state
+from ... import lifetime, my, router, state
 
 TABS = ["draft", "fit", "lay", "info"]
 PANELS = ["fit", "alter", "pieces", "seams", "cloth"]
@@ -407,6 +407,8 @@ class Studio(StudioTemplate):
         good = [dict({k: v for k, v in f.items() if k != "preview"}, on=True) for f in self._preview if f.get("ok")]
         if not good:
             return
+        if not lifetime.gate("Fit changes"):
+            return
         current = my.to_py(self.pr.fit) or []
         self.api.setFit(my.to_js(current + good))
         self._preview = []
@@ -537,6 +539,8 @@ class Studio(StudioTemplate):
 
     @handle("print_button", "click")
     def print_button_click(self, **event_args):
+        if not lifetime.gate("Print the pattern on tiled pages"):
+            return
         o = state.store_get("layOpts", {"paper": "a4"})
         window.MY.printPattern(self.dr, self.pr, self._sa(), o.get("paper", "a4"))
 

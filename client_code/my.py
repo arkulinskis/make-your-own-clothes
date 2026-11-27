@@ -20,7 +20,10 @@ import anvil.js
 import anvil.server
 from anvil.js import window
 
-from . import router, state
+from . import lifetime, router, state
+
+# Lifetime access (only once a Stripe key is set; off = everything free, as before). The commission board stays free.
+PAID_PATTERNS = {"shirt": "The Dispatch Shirt pattern", "jacket": "The Embassy Jacket pattern"}   # server: Projects.PAID_PATTERNS
 
 
 # None that the type checker treats as "any value": for attributes that later hold a JS engine object
@@ -184,7 +187,9 @@ def fresh(pattern, extra=None):
 
 
 def begin(pattern, extra=None):
-    """Start a garment from a pattern: save it and open the Studio."""
+    """Start a garment from a pattern: save it and open the Studio. None if the pattern needs lifetime access."""
+    if pattern in PAID_PATTERNS and not lifetime.gate(PAID_PATTERNS[pattern]):
+        return None
     pr = fresh(pattern, extra)
     r = save_project(pr)
     if not r or r.get("ok") is False:
