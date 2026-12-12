@@ -85,9 +85,9 @@ class ImportPattern(ImportPatternTemplate):
         if not self._photo:
             return
         try:
-            w = float(self.real_w.text or 100)
+            w = float(str(self.real_w.text if self.real_w.text not in (None, "") else 100).replace(",", "."))
         except (TypeError, ValueError):
-            w = 100.0
+            w = 0.0  # a typo must not silently scale the pattern to 100 cm: the check below asks again
         if not (5 <= w <= 400):
             state.toast("Give the photo's real width in centimetres (5 to 400).", "error")
             return
