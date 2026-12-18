@@ -17,7 +17,7 @@ their work lives in localStorage and is imported on sign-in.
   **github.com/arkulinskis/make-your-own-clothes**. "git" layout: the folder *is* the Anvil app. Anvil pulls master;
   pushing is the deploy. Native Forms since 2026-11-05 (merged); the old JavaScript folder
   `C:\Users\arkvi\Documents\CLAUDE\make-your-own-clothes` is retired (its deploy.py refuses). Live:
-  https://make-my-clothes.anvil.app
+  https://clothes.arvifun.com
 - Converted from the JS-template app with APP_MAKER/template-forms; same addresses, tables, callables and look.
 - **README.md** lists every feature. Keep it up to date.
 

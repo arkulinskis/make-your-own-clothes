@@ -6,7 +6,7 @@
 around them with an offset instead of whole files.
 
 **What it is:** Draft made-to-measure sewing patterns, redraw them, sew them in 3D on a mannequin with your measurements, and follow a step-by-step making book.
-**Live:** https://make-my-clothes.anvil.app · **Repo:** github.com/arkulinskis/make-your-own-clothes · **Layout:** native Anvil Forms · **Deploy:** master
+**Live:** https://clothes.arvifun.com · **Repo:** github.com/arkulinskis/make-your-own-clothes · **Layout:** native Anvil Forms · **Deploy:** master
 **Guide** (workflow, design rules, product knowledge): `.claude/skills/makeyourownclothes/SKILL.md`
 
 ## How to change it

@@ -60,7 +60,7 @@ SEO = {
    "No. Your work is kept in the browser; an account keeps it everywhere."
   ]
  ],
- "site": "https://make-my-clothes.anvil.app",
+ "site": "https://clothes.arvifun.com",
  "updated": "2026-11-16",
  "icon": "icon-512.png",
  "colors": {
