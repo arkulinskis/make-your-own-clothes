@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Libre+Franklin:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&display=swap");
 /* app.css: Make Your Own Clothes. Design tokens (light + dark) and shared pieces (from the old web/core.css),
    the engines' and pages' styles (from the old web/pages/*.html), then the role layer that gives Anvil components
    (Button, Label, TextBox, notifications, dialogs, RepeatingPanel grids) the same look, then the forms layer.
@@ -5,59 +6,50 @@
 
 /* core.css: design tokens + the shared components. Restyle an app mostly by changing the tokens below
    (colours, fonts, radius, shadow); fonts are loaded in web/head.html. Light and dark are both required. */
-/* Make Your Own Clothes: a Savile Row tailor's shopfront. Bottle green fascia, brass lettering, oxblood
-   accents, tailor's paper. Cinzel for signage, Cormorant Garamond for headings, Source Sans 3 for reading. */
+/* Make Your Own Clothes: a vintage tailor's pattern envelope and its tissue sheet (UI Design Handbook style 28
+   Retro / Vintage, palette A "Mid-century print": BG #F1E1C6, Surface #FFF8EB, Text #2D2926, Primary #B94B3D,
+   Accent #345C55). Cream paper, tomato red, teal, ink; 2 px ink borders, square corners, hard offset shadows,
+   dashed seam lines. Alfa Slab One for headings, Yellowtail script for eyebrows, Courier Prime for pattern labels,
+   Libre Franklin for reading. --c-brand is the darker red (#9A3B2F, 6:1 on paper) for text and links;
+   --c-red (#B94B3D, white text 5.1:1) fills primary buttons. Dark mode is the same print on dark kraft paper. */
 :root {
-  --c-bg: #f3eee3;          /* page: tailor's paper */
-  --c-surface: #fffcf5;     /* cards, menus, inputs */
-  --c-surface-2: #ebe4d4;   /* subtle fills, hovers */
-  --c-ink: #1b231f;         /* text */
-  --c-muted: #565d56;       /* secondary text */
-  --c-faint: #8f9186;       /* hints, placeholders */
-  --c-line: #dcd2bf;        /* borders */
-  --c-brand: #1f3d30;       /* bottle green: primary buttons, links, focus */
-  --c-brand-ink: #f7f1e1;   /* text on brand */
-  --c-brand-soft: #dfe7dc;  /* brand tints */
-  --c-accent: #7a5a24;      /* brass (darkened for 4.5:1 on paper, card and the darker fills) */
-  --c-on-status: #fff;      /* text on good/bad/warn fills */
-  --c-brass: #c9a35d;       /* brass for lettering on the green fascia */
-  --c-oxblood: #7a2531;     /* second accent: stamps, warnings, the current seam */
-  --c-fascia: #142a20;      /* the shopfront header */
-  --c-fascia-ink: #efe6cf;
-  --c-good: #2f6b45; --c-good-soft: #e2eedf;
-  --c-warn: #8a5a00; --c-warn-soft: #f7ecd2;
-  --c-bad: #9e2b33;  --c-bad-soft: #f6e1df;
-  --radius: 10px; --radius-sm: 6px;
-  --shadow: 0 1px 2px rgba(27, 35, 31, .06), 0 10px 26px rgba(27, 35, 31, .07);
-  --shadow-lg: 0 20px 54px rgba(20, 30, 24, .2);
-  --font-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sign: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  --c-bg: #F1E1C6; --c-surface: #FFF8EB; --c-surface-2: #EAD6B4; --c-ink: #2D2926; --c-muted: #4F4740; --c-faint: #7A6E62;
+    --c-line: #C9AF86; --c-rule: #2D2926; --c-hard: #2D2926; --c-brand: #9A3B2F; --c-brand-ink: #FFFFFF; --c-brand-soft: #F2D6C9;
+    --c-red: #B94B3D; --c-red-ink: #FFFFFF; --c-accent: #345C55; --c-accent-ink: #FFF8EB; --c-tissue: #F7EBD3;
+    --c-brass: #B94B3D; --c-oxblood: #9A3B2F; --c-fascia: #FFF8EB; --c-fascia-ink: #2D2926;
+    --c-on-status: #fff; --c-good: #2E6A4F; --c-good-soft: #DCE8DC; --c-warn: #85560A; --c-warn-soft: #F6E6C2; --c-bad: #9E2B33; --c-bad-soft: #F4DAD3;
+    --shadow: 4px 4px 0 rgba(45, 41, 38, .9); --shadow-lg: 8px 8px 0 #2D2926; color-scheme: light;
+  --radius: 2px; --radius-sm: 2px;
+  --font-body: "Libre Franklin", "Franklin Gothic Book", "Segoe UI", system-ui, Arial, sans-serif;
+  --font-display: "Alfa Slab One", "Rockwell", "Roboto Slab", Georgia, serif;
+  --font-sign: "Courier Prime", "Courier New", ui-monospace, monospace;
+  --font-script: "Yellowtail", "Brush Script MT", cursive;
   --maxw: 1180px;
   --header-h: 66px;
-  color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --c-bg: #0d1411; --c-surface: #141d18; --c-surface-2: #1c2721; --c-ink: #ece5d3; --c-muted: #aaab9f; --c-faint: #6f746a;
-    --c-line: #28362e; --c-brand: #cfae6a; --c-brand-ink: #121a15; --c-brand-soft: #2a2b1e; --c-accent: #d8b878; --c-brass: #d8b878;
-    --c-oxblood: #d27a84; --c-fascia: #0a120e; --c-fascia-ink: #efe6cf;
-    --c-on-status: #0f1a14; --c-good: #7cc496; --c-good-soft: #15281c; --c-warn: #e6b555; --c-warn-soft: #2c2412; --c-bad: #f08a8f; --c-bad-soft: #321a1b;
-    --shadow: none; --shadow-lg: 0 20px 54px rgba(0, 0, 0, .55); color-scheme: dark;
+    --c-bg: #1F1B18; --c-surface: #2A2521; --c-surface-2: #37302A; --c-ink: #F1E1C6; --c-muted: #CDBDA3; --c-faint: #95887A;
+    --c-line: #5A4E43; --c-rule: #CDBDA3; --c-hard: #0B0908; --c-brand: #EC9A86; --c-brand-ink: #1F1B18; --c-brand-soft: #4A2C25;
+    --c-red: #B94B3D; --c-red-ink: #FFFFFF; --c-accent: #8DC0B4; --c-accent-ink: #1F1B18; --c-tissue: #332C25;
+    --c-brass: #EC9A86; --c-oxblood: #EC9A86; --c-fascia: #2A2521; --c-fascia-ink: #F1E1C6;
+    --c-on-status: #1F1B18; --c-good: #8CCBA3; --c-good-soft: #1D2E24; --c-warn: #E8B860; --c-warn-soft: #33281A; --c-bad: #F29A93; --c-bad-soft: #3A201E;
+    --shadow: 4px 4px 0 #0B0908; --shadow-lg: 8px 8px 0 #0B0908; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --c-bg: #0d1411; --c-surface: #141d18; --c-surface-2: #1c2721; --c-ink: #ece5d3; --c-muted: #aaab9f; --c-faint: #6f746a;
-  --c-line: #28362e; --c-brand: #cfae6a; --c-brand-ink: #121a15; --c-brand-soft: #2a2b1e; --c-accent: #d8b878; --c-brass: #d8b878;
-  --c-oxblood: #d27a84; --c-fascia: #0a120e; --c-fascia-ink: #efe6cf;
-  --c-on-status: #0f1a14; --c-good: #7cc496; --c-good-soft: #15281c; --c-warn: #e6b555; --c-warn-soft: #2c2412; --c-bad: #f08a8f; --c-bad-soft: #321a1b;
-  --shadow: none; --shadow-lg: 0 20px 54px rgba(0, 0, 0, .55); color-scheme: dark;
+    --c-bg: #1F1B18; --c-surface: #2A2521; --c-surface-2: #37302A; --c-ink: #F1E1C6; --c-muted: #CDBDA3; --c-faint: #95887A;
+    --c-line: #5A4E43; --c-rule: #CDBDA3; --c-hard: #0B0908; --c-brand: #EC9A86; --c-brand-ink: #1F1B18; --c-brand-soft: #4A2C25;
+    --c-red: #B94B3D; --c-red-ink: #FFFFFF; --c-accent: #8DC0B4; --c-accent-ink: #1F1B18; --c-tissue: #332C25;
+    --c-brass: #EC9A86; --c-oxblood: #EC9A86; --c-fascia: #2A2521; --c-fascia-ink: #F1E1C6;
+    --c-on-status: #1F1B18; --c-good: #8CCBA3; --c-good-soft: #1D2E24; --c-warn: #E8B860; --c-warn-soft: #33281A; --c-bad: #F29A93; --c-bad-soft: #3A201E;
+    --shadow: 4px 4px 0 #0B0908; --shadow-lg: 8px 8px 0 #0B0908; color-scheme: dark;
 }
 
 /* The app owns the page (not Anvil's theme). */
 html, body { background: var(--c-bg) !important; color: var(--c-ink); }
-/* a faint chalk pinstripe on the page */
-body { background-image: repeating-linear-gradient(90deg, transparent 0 31px, color-mix(in srgb, var(--c-ink) 3.5%, transparent) 31px 32px) !important; }
+/* printed paper grain on the page (a faint noise tile; works on both the cream and the dark kraft paper) */
+body { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .18 0 0 0 0 .14 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") !important; }
 body { margin: 0; font: 16px/1.55 var(--font-body); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 html.ui-modal-open { overflow: hidden; }
 
@@ -1151,3 +1143,148 @@ input.anvil-role-st-code:focus { background: var(--c-surface) !important; }
   .msx-fig svg { max-height: 170px; margin: 0 auto; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .fcl-sym, .msx-fill { transition: none; } .fcl-sym:active { transform: none; } }
+
+
+/* =====================================================================================================
+   Retro / Vintage layer (2026-12-19): the pattern-envelope look across the whole app. Last in the file so it wins
+   over the older shopfront rules above at equal specificity. Tokens at the top carry the colours; this layer
+   carries the shapes: 2 px ink rules, square corners, hard offset shadows, dashed seams, stamped uppercase type.
+   ===================================================================================================== */
+body, .ui { font-family: var(--font-body); }
+.ui h1, .ui h2, .ui h3 { font-family: var(--font-display); font-weight: 400; letter-spacing: .005em; line-height: 1.06; }
+.ui h1, .ui h2 { text-transform: uppercase; }
+.ui h4 { font-weight: 800; letter-spacing: .02em; }
+.ui a { color: var(--c-brand); text-decoration-thickness: 1.5px; }
+.ui .eyebrow { font: 400 1.45rem/1 var(--font-script); letter-spacing: 0; text-transform: none; color: var(--c-brand); margin-bottom: 6px; }
+.ui .sign, .my-code { font-family: var(--font-sign); font-weight: 700; }
+.ui-stat b { font-weight: 400; }
+.anvil-role-page-title, .anvil-role-sec-title, .anvil-modal-title { font-weight: 400; text-transform: uppercase; letter-spacing: .005em; }
+:focus-visible { outline-color: var(--c-ink); }
+
+/* page heads: a ruled title band */
+.ui-page-head, .my-head { border-bottom: 3px double var(--c-rule); padding-bottom: 14px; }
+.my-sec-title::after { border-top: 2px dashed var(--c-rule); opacity: .55; }
+.my-rule { border-top: 3px double var(--c-rule); box-shadow: none; }
+
+/* cards: printed pieces with an ink outline and a hard shadow */
+.ui-card { border: 2px solid var(--c-rule); border-radius: var(--radius); box-shadow: var(--shadow); }
+.ui-card.flat { box-shadow: none; }
+a.ui-card { transition: transform .16s, box-shadow .16s; }
+a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c-hard); }
+.ui-item { border: 2px solid var(--c-rule); border-radius: var(--radius); }
+.ui-empty { border: 2px dashed var(--c-rule); border-radius: var(--radius); background: var(--c-tissue); }
+
+/* buttons: stamped, uppercase, pressed into their shadow */
+:is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { font: 800 .86rem/1.15 var(--font-body); letter-spacing: .08em; text-transform: uppercase;
+  border: 2px solid var(--c-rule); border-radius: var(--radius-sm); background: var(--c-surface); color: var(--c-ink); box-shadow: 3px 3px 0 var(--c-hard);
+  transition: transform .14s, box-shadow .14s, background .15s, color .15s; }
+:is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn):hover { border-color: var(--c-rule); background: var(--c-surface-2); transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--c-hard); opacity: 1; filter: none; }
+:is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--c-hard); }
+:is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary,
+    .ui-btn.brass, .anvil-role-btn.anvil-role-btn-brass > button, a.anvil-role-btn.anvil-role-btn-brass) { background: var(--c-red); border-color: var(--c-rule); color: var(--c-red-ink); }
+:is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary,
+    .ui-btn.brass, .anvil-role-btn.anvil-role-btn-brass > button, a.anvil-role-btn.anvil-role-btn-brass):hover { background: #A8433A; color: #fff; border-color: var(--c-rule); }
+:is(.ui-btn.ghost, .anvil-role-btn.anvil-role-btn-ghost > button, a.anvil-role-btn.anvil-role-btn-ghost) { background: transparent; border-color: transparent; box-shadow: none; color: var(--c-ink);
+  text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 4px; }
+:is(.ui-btn.ghost, .anvil-role-btn.anvil-role-btn-ghost > button, a.anvil-role-btn.anvil-role-btn-ghost):hover { background: var(--c-surface-2); border-color: transparent; box-shadow: none; transform: none; }
+:is(.ui-btn.danger, .anvil-role-btn.anvil-role-btn-danger > button, a.anvil-role-btn.anvil-role-btn-danger) { color: var(--c-bad); }
+:is(.ui-btn.danger.solid, .anvil-role-btn.anvil-role-btn-danger.anvil-role-btn-solid > button, a.anvil-role-btn.anvil-role-btn-danger.anvil-role-btn-solid) { background: var(--c-bad); color: var(--c-on-status); }
+:is(.ui-btn.sm, .anvil-role-btn.anvil-role-btn-sm > button, a.anvil-role-btn.anvil-role-btn-sm) { box-shadow: 2px 2px 0 var(--c-hard); font-size: .76rem; }
+:is(.ui-btn.icon, .anvil-role-btn.anvil-role-btn-icon > button, a.anvil-role-btn.anvil-role-btn-icon) { box-shadow: none; }
+.anvil-role-avatar > button { border-radius: 50%; border: 2px solid var(--c-rule); background: var(--c-accent); color: var(--c-accent-ink); font-family: var(--font-sign); font-weight: 700; }
+
+/* inputs: ink-ruled boxes on the paper */
+.ui input[type=text], .ui input[type=email], .ui input[type=password], .ui input[type=search], .ui input[type=number], .ui input[type=url],
+.ui input[type=tel], .ui input:not([type]), .ui input[type=date], .ui input[type=time], .ui input[type=datetime-local], .ui select, .ui textarea {
+  border: 2px solid var(--c-rule); border-radius: var(--radius-sm); background: var(--c-surface); }
+.ui input:not([type=checkbox]):not([type=radio]):focus, .ui select:focus, .ui textarea:focus { border-color: var(--c-rule); box-shadow: 3px 3px 0 var(--c-red); }
+.ui-field > span { font: 700 .8rem/1.2 var(--font-sign); letter-spacing: .1em; text-transform: uppercase; }
+.ui-check input { accent-color: var(--c-red); }
+.ui-error { border: 2px solid var(--c-bad); border-radius: var(--radius-sm); }
+.ui-note { border: 2px dashed var(--c-rule); border-radius: var(--radius-sm); background: var(--c-tissue); }
+.ui-choice span { border: 2px solid var(--c-rule); border-radius: var(--radius-sm); }
+.ui-choice input:checked + span { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-rule); }
+
+/* small pieces: pattern labels in typewriter caps */
+.ui-badge { font: 700 .7rem/1.3 var(--font-sign); letter-spacing: .1em; text-transform: uppercase; border: 1.5px solid currentColor; border-radius: var(--radius-sm); }
+.ui-seg { border: 2px solid var(--c-rule); border-radius: var(--radius-sm); padding: 2px; background: var(--c-surface); }
+.ui-seg button { border-radius: 0; font-weight: 800; letter-spacing: .04em; }
+.ui-seg button.on { background: var(--c-ink); color: var(--c-bg); box-shadow: none; }
+.ui-tabs { border-bottom: 2px solid var(--c-rule); }
+.ui-tabs a, .ui-tabs button { font-weight: 800; letter-spacing: .05em; text-transform: uppercase; font-size: .84rem; margin-bottom: -2px; border-bottom-width: 4px; }
+.ui-tabs .on { color: var(--c-ink); border-bottom-color: var(--c-red); }
+.ui-tabs .count { border-radius: 0; font-family: var(--font-sign); background: var(--c-ink); color: var(--c-bg); }
+.my-chip { border: 2px solid var(--c-rule); border-radius: var(--radius-sm); font-weight: 700; color: var(--c-ink); }
+.my-chip.on { background: var(--c-accent); color: var(--c-accent-ink); border-color: var(--c-rule); }
+.my-stamp { font-family: var(--font-sign); border-radius: var(--radius-sm); }
+.my-meter i { border-radius: 0; }
+.my-meter i.on { background: var(--c-red); }
+.ui-avatar { background: var(--c-accent); color: var(--c-accent-ink); font-family: var(--font-sign); }
+.msg-row { border-radius: var(--radius-sm); border: 1.5px solid var(--c-line); }
+.ui-skel { border-radius: var(--radius); }
+
+/* header: the envelope's title band */
+.ui-header { background: var(--c-fascia); color: var(--c-fascia-ink); border-bottom: 3px double var(--c-rule); box-shadow: none; }
+.ui-header::after { display: none; }
+.ui-brand { color: var(--c-ink) !important; font: 400 1.05rem/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+.ui-brand small { font: 700 .6rem/1 var(--font-sign); letter-spacing: .18em; color: var(--c-brand); margin-top: 4px; }
+.ui-brand img { border-radius: var(--radius-sm); box-shadow: 0 0 0 2px var(--c-rule); }
+.ui-footer .ui-brand { color: var(--c-ink) !important; }
+.ui-nav a { color: var(--c-ink) !important; font: 700 .9rem/1 var(--font-body); letter-spacing: .02em; border-radius: var(--radius-sm); }
+.ui-nav a:hover { background: var(--c-surface-2); color: var(--c-ink) !important; }
+.ui-nav a.on { color: var(--c-brand) !important; background: transparent; box-shadow: inset 0 -3px 0 var(--c-red); }
+.ui-header :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { border-color: var(--c-rule); background: var(--c-surface); color: var(--c-ink); }
+.ui-header :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn):hover { background: var(--c-surface-2); color: var(--c-ink); border-color: var(--c-rule); }
+.ui-header :is(.ui-btn.ghost, .anvil-role-btn.anvil-role-btn-ghost > button, a.anvil-role-btn.anvil-role-btn-ghost) { border-color: transparent; background: transparent; color: var(--c-ink); }
+.ui-header :is(.ui-btn.primary, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary) { background: var(--c-red); border-color: var(--c-rule); color: var(--c-red-ink); box-shadow: 3px 3px 0 var(--c-hard); }
+.ui-avatar-btn { border: 2px solid var(--c-rule); color: var(--c-ink); background: var(--c-surface); font-family: var(--font-sign); font-weight: 700; }
+
+/* menus, sheets, dialogs, toasts: paper slips with hard shadows */
+.ui-menu, .my-sheet { border: 2px solid var(--c-rule); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.ui-menu-head { border-bottom: 2px dashed var(--c-rule); }
+.ui-menu > a, .ui-menu > button, .my-sheet a, .my-sheet button { border-radius: 0; }
+.ui-modal, .anvil-modal-content { border: 2px solid var(--c-rule); border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+.anvil-modal-header { border-bottom: 3px double var(--c-rule); padding-bottom: 12px; margin: 0 26px; padding-left: 0; padding-right: 0; }
+.ui-toast, .anvil-notification { border-radius: var(--radius); border: 2px solid var(--c-rule); box-shadow: 4px 4px 0 var(--c-hard); }
+
+/* footer: the back flap */
+.ui-footer { background: var(--c-surface); border-top: 3px double var(--c-rule); }
+.ui-footer-links :is(a, button) { font: 700 .9rem/1.4 var(--font-body); color: var(--c-ink); text-decoration: underline; text-decoration-style: dashed; text-underline-offset: 4px; }
+.ui-footer-links :is(a, button):hover { color: var(--c-brand); }
+.ui-footer :is(p, .muted, .small) { color: var(--c-muted); }
+.ui-footer a { color: var(--c-brand); }
+@media (max-width: 980px) { .ui-brand small { display: none; } }
+@media (max-width: 720px) {
+  .ui-brand { font-size: .88rem; }
+  .ui-shell .ui-tabbar { background: var(--c-surface); border-top: 2px solid var(--c-rule); }
+  .ui-tabbar a { color: var(--c-ink); border-radius: 0; font: 800 .66rem/1 var(--font-body); letter-spacing: .05em; text-transform: uppercase; }
+  .ui-tabbar a.on { color: var(--c-brand); box-shadow: inset 0 3px 0 var(--c-red); }
+}
+
+@media (max-width: 560px) {
+  .ui-brand { font-size: .74rem; letter-spacing: 0; gap: 8px; }
+  .ui-header :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { letter-spacing: .04em; }
+}
+
+/* tables: ruled like a pattern's cutting list */
+.ad-users th, .ad-users td { border-bottom: 1px solid var(--c-line); }
+.ad-users th { font-family: var(--font-sign); color: var(--c-ink); border-bottom: 2px solid var(--c-rule); }
+
+/* the making book's cover: a teal pattern-envelope band; segmented roles and badges in the print language */
+.bk-cover { --c-ink: #FFF8EB; --c-muted: #FFF8EB; --c-accent: #FFF8EB; --c-brand: #FFF8EB; --c-brass: #FFF8EB; --c-oxblood: #FFF8EB;
+  background: #345C55; color: #FFF8EB; border: 2px solid var(--c-rule); border-radius: var(--radius); box-shadow: var(--shadow);
+  background-image: radial-gradient(rgba(255, 248, 235, .12) 1.2px, transparent 1.5px); background-size: 10px 10px; }
+.bk-cover h1, .bk-cover .anvil-role-page-h1, .bk-cover .muted, .bk-cover .anvil-role-muted-p { color: #FFF8EB !important; }
+.bk-cover :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { background: #FFF8EB; color: #2D2926; border-color: #2D2926; box-shadow: 3px 3px 0 #2D2926; }
+.bk-cover :is(.ui-btn.primary, .ui-btn.brass, .anvil-role-btn.anvil-role-btn-primary > button, a.anvil-role-btn.anvil-role-btn-primary, .anvil-role-btn.anvil-role-btn-brass > button, a.anvil-role-btn.anvil-role-btn-brass) { background: var(--c-red); color: #fff; }
+.bk-cover .sw { border-radius: var(--radius-sm); box-shadow: 0 0 0 2px var(--c-rule); }
+.bk-progress i { background: var(--c-red); }
+.anvil-role-seg > button { border-radius: 0; }
+.anvil-role-badge { border-radius: var(--radius-sm); font-family: var(--font-sign); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+[data-notify="container"].anvil-alert { border-radius: var(--radius); border: 2px solid var(--c-rule); box-shadow: 4px 4px 0 var(--c-hard); }
+.fb-detail .sw, .my-swatch { border-radius: var(--radius-sm); box-shadow: inset 0 0 0 2px var(--c-rule); }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn, a.ui-card) { transition: none; }
+  :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn, a.ui-card):hover { transform: none; }
+}
