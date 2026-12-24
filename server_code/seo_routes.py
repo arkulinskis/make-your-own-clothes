@@ -61,7 +61,105 @@ SEO = {
   ]
  ],
  "site": "https://clothes.arvifun.com",
- "updated": "2026-12-18",
+ "guides": [
+  {
+   "path": "/how-to-take-body-measurements",
+   "title": "How to take body measurements for sewing",
+   "description": "How to measure yourself for a sewing pattern: where the tape goes for bust, waist, hips, back and sleeve, common mistakes, and how much ease to add.",
+   "intro": [
+    "Clothes that fit start with a tape measure, not a size. Shop sizes differ from brand to brand, while your own numbers don't. Ask a friend to help if you can, because reaching for the tape changes your posture."
+   ],
+   "sections": [
+    {
+     "h2": "Before you start",
+     "paras": [
+      "Wear close-fitting underwear or a thin T-shirt. Tie a ribbon around your natural waist, the place where you bend sideways, and leave it there. Stand normally and breathe. The tape should touch you without pressing."
+     ]
+    },
+    {
+     "h2": "Where the tape goes",
+     "paras": [],
+     "table": {
+      "head": [
+       "Measurement",
+       "How to take it"
+      ],
+      "rows": [
+       [
+        "Chest or bust",
+        "Around the fullest part, tape level across the back"
+       ],
+       [
+        "Waist",
+        "Around the ribbon"
+       ],
+       [
+        "Hips",
+        "Around the fullest part of your seat, feet together"
+       ],
+       [
+        "Shoulder",
+        "From the base of the neck to the shoulder bone"
+       ],
+       [
+        "Back length",
+        "From the bone at the base of the neck down to the ribbon"
+       ],
+       [
+        "Sleeve",
+        "From the shoulder bone over a slightly bent elbow to the wrist"
+       ],
+       [
+        "Upper arm",
+        "Around the fullest part, arm relaxed"
+       ],
+       [
+        "Inside leg",
+        "From the crotch to the floor, without shoes"
+       ]
+      ]
+     },
+     "after": [
+      "Measure everything twice. If two readings differ by more than a centimetre, measure a third time."
+     ]
+    },
+    {
+     "h2": "Add room to move",
+     "paras": [
+      "A pattern is bigger than the body on purpose. The difference is called ease. A fitted woven shirt often has roughly 8 to 12 cm around the chest, a loose jacket more, and a stretchy T-shirt can have none at all."
+     ]
+    },
+    {
+     "h2": "Sew a test version",
+     "paras": [
+      "Cut the pattern in cheap cotton first. Pin what is too wide, note what pulls and correct the paper before you touch the good fabric."
+     ]
+    },
+    {
+     "h2": "From numbers to a pattern",
+     "paras": [
+      "Make Your Own Clothes takes 13 measurements, in cm or inches, and drafts eleven patterns from them, from a T-shirt to a tailored jacket. You can redraw the lines, see the pieces sewn on a 3D mannequin with your measurements, and type in the fit changes from your test garment to redraft."
+     ]
+    }
+   ],
+   "faq": [
+    [
+     "Can I measure myself alone?",
+     "Mostly. Chest, waist, hips and inside leg are fine with a mirror. Back length and shoulder are much more accurate with help."
+    ],
+    [
+     "What is the easiest thing to sew first?",
+     "A tote bag, then drawstring trousers or a simple skirt: few pieces and a forgiving fit."
+    ]
+   ]
+  }
+ ],
+ "hub": [
+  "ArviFun",
+  "https://arvifun.com/",
+  "Games, creative studios and apps for doing things together with friends and family."
+ ],
+ "updated": "2026-12-23",
  "icon": "icon-512.png",
  "colors": {
   "bg": "#142a20",
@@ -146,6 +244,8 @@ def llms_txt(o):
     pages = [[g["title"], g["path"]] for g in guides()] + list(s.get("pages") or [])
     if pages:  # more pages worth reading: [title, path]
         out += ["## Pages", ""] + ["- [%s](%s%s)" % (n, o, p) for n, p in pages] + [""]
+    for sec in s.get("hub_sections") or []:
+        out += ["## %s" % sec["name"], ""] + ["- [%s](%s): %s" % (n, u, d) for n, u, d in sec["apps"]] + [""]
     if s.get("same_as"):
         out += ["## %s elsewhere" % s["name"], ""] + ["- %s" % u for u in s["same_as"]] + [""]
     if s.get("keywords"):
@@ -317,9 +417,22 @@ Questions: <a href="mailto:arkvital@outlook.com">arkvital@outlook.com</a>. A sho
        "desc": e(s["description"]), "kw": e(", ".join(s.get("keywords", []))), "o": e(o), "icon": e(s.get("icon", "og-image.png")),
        "ld": _ld(o), "style": _style(), "title": e(s["title"]), "paras": paras, "who": who,
        "dis": ("<p>%s</p>" % e(s["disambiguation"])) if s.get("disambiguation") else "",
-       "guide_block": _guide_list(o) + "\n" if guides() else "",
+       "guide_block": (_guide_list(o) + "\n" if guides() else "") + _apps_list() + _hub_link(),
        "feat_block": ("<h2>What you can do</h2><ul>%s</ul>" % feats) if feats else "",
        "faq_block": ("<h2>Questions</h2>%s" % faq) if faq else ""}
+
+
+def _apps_list():
+    """Hub sites only (from portfolio.json): plain links to every app of the hub, so crawlers find them without JavaScript."""
+    e = html.escape
+    return "".join("<h2>%s</h2><ul>%s</ul>\n" % (e(sec["name"]), "".join(
+        '<li><a href="%s">%s</a>: %s</li>' % (e(u), e(n), e(d)) for n, u, d in sec["apps"])) for sec in SEO.get("hub_sections") or [])
+
+
+def _hub_link():
+    """Apps that belong to a hub (portfolio.json): one plain link back to it."""
+    h, e = SEO.get("hub"), html.escape
+    return '<p>%s is part of <a href="%s">%s</a>: %s</p>\n' % (e(SEO["name"]), e(h[1]), e(h[0]), e(h[2])) if h else ""
 
 
 def _guide_list(o, skip=None):
