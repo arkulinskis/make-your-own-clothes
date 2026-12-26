@@ -67,7 +67,7 @@
     $$('.pa-card').find((c) => /Embassy Jacket/.test(c.textContent)).querySelector('.anvil-role-ic-scissors button').click();
     await until(() => /^#studio\/p/.test(location.hash) && window.UI_READY, 'studio', 60000);
     const pid = location.hash.split('/')[1];
-    for (const h of ['#wardrobe', '#studio', '#studio/' + pid, '#studio/' + pid + '/fit', '#studio/' + pid + '/lay', '#studio/' + pid + '/info', '#book/' + pid, '#tailor/' + pid, '#profile']) await check(h);
+    for (const h of ['#wardrobe', '#studio', '#studio/' + pid, '#studio/' + pid + '/like', '#studio/' + pid + '/make', '#studio/' + pid + '/fit', '#studio/' + pid + '/lay', '#studio/' + pid + '/info', '#book/' + pid, '#tailor/' + pid, '#profile']) await check(h);
     await page('#tailor/' + pid, () => $('.tl-form'), 'tailor');
     type($$('.tl-form input')[0], 'Montréal');
     await click('.tl-form button', 'Put it on the board');

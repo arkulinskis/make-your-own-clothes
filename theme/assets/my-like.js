@@ -237,6 +237,7 @@
       var lastw = ys.length ? ys[ys.length - 1][1] : v.chest / 2;
       ys.push([low, lastw + (v.hem - (R.v.hip || R.v.waist || R.v.chest)) / 2]);
       var right = [[g.neck, 0], [sh, g.sh]].concat(ys.map(function (q) { return [q[1], q[0]]; }));
+      if (v.length > low + 1.5) right.push([Math.min(g.neck * 1.7, right[right.length - 1][0]), v.length]);   // a shirt-tail dips in the middle
       if (g.drop) right[1] = [v.chest / 2, Math.min(g.sh, 1.5)];
       pts = right.concat(right.slice().reverse().map(function (q) { return [-q[0], q[1]]; }));
       if (v.sleeve != null) [1, -1].forEach(function (s) {

@@ -53,7 +53,7 @@
   try {
     // ---- landing
     await page('#landing', () => $('.lp-hero') && $$('.lp-pat svg').length >= 11, 'landing');
-    ok($('.lp-door[href="#patterns"]') && $('.lp-man svg'), 'landing: the shopfront door and the window mannequin');
+    ok($('.lp-door[href="#patterns"]') && $('.as-stage'), 'landing: the shopfront door and the flat-to-finished scene');
     ok($$('.lp-pat').length === 11, 'landing: all 11 patterns drafted live');
 
     // ---- the measurement dossier (guest: kept in this browser)

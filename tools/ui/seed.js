@@ -61,6 +61,9 @@
     await click('.tl-form button', 'Put it on the board');
     await until(() => /^#request\//.test(location.hash) && window.UI_READY, 'the request page', 60000);
     window.SEED = { pid: pid, cid: location.hash.slice('#request/'.length) };
+    // addresses with {pid} / {cid} in them, for the screenshot runs
+    ['draft', 'like', 'make', 'fit', 'lay', 'info'].forEach((t) => { window.SEED['#studio/{pid}/' + t] = '#studio/' + pid + '/' + t; });
+    window.SEED['#book/{pid}'] = '#book/' + pid;
     return window.SEED;
   } catch (e) {
     return { error: String(e && e.message || e) };

@@ -134,6 +134,13 @@ class Studio(StudioTemplate):
             self._set_save("error")
             state.toast((r or {}).get("error") or "Not saved.", "error")
 
+    @handle("", "show")
+    def form_show(self, **event_args):
+        if self.pid and self.main_part.visible:   # on a phone the row of tabs scrolls: bring the open one into view
+            link = anvil.js.get_dom_node(getattr(self, "tab_" + self.tab))
+            nav = getattr(link, "parentElement")
+            nav.scrollLeft = getattr(link, "offsetLeft") - getattr(nav, "offsetLeft") - 16
+
     @handle("", "hide")
     def form_hide(self, **event_args):
         self._save_later.flush()

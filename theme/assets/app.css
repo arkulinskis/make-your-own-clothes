@@ -1407,3 +1407,8 @@ a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--
 .fp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--c-line); max-width: 860px; }
 .fp-row img { width: 64px; height: 64px; object-fit: cover; display: block; }
 @media (max-width: 560px) { .fp-row { grid-template-columns: 56px minmax(0, 1fr); } .fp-row > .ui-row { grid-column: 1 / -1; } }
+.my-thumb path { stroke: color-mix(in srgb, var(--c-ink) 55%, transparent); }
+.st-info .ui-grid { gap: 0 48px; }
+.st-info .ui-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0 0 20px; }
+.st-info .st-notes { border-top: 3px double var(--c-rule); padding-top: 20px; }
+@media (max-width: 900px) { .lk-svg { height: min(44vh, 340px); } .st-make .as-stage { height: min(56vh, 460px); } }
