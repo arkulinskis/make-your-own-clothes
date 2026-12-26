@@ -19,7 +19,7 @@ PID_RE = re.compile(r"^p[0-9a-f]{8,40}$")
 PATTERNS = {"tee", "shirt", "waistcoat", "jacket", "aline", "circle", "trousers", "shift", "kimono", "tote", "block", "custom"}
 STATUSES = {"drafting", "cutting", "sewing", "done"}
 KEYS = ["pid", "code", "title", "pattern", "figure", "size", "m", "opts", "edits", "extraSeams", "places", "fabric", "cloth", "sa",
-        "progress", "status", "notes", "custom", "created", "updated", "layout", "fit"]
+        "progress", "status", "notes", "custom", "created", "updated", "layout", "fit", "like"]
 
 
 def _clean(p):
@@ -38,6 +38,8 @@ def _clean(p):
     data["notes"] = C.text(p.get("notes"), 4000, multiline=True)
     data["fabric"] = C.text(p.get("fabric"), 40)
     data["fit"] = _clean_fit(p.get("fit"))
+    like = p.get("like")  # flat measurements of a favourite garment, in cm (private, see public_data)
+    data["like"] = {k: float(v) for k, v in like.items() if k in LIKE_KEYS and isinstance(v, (int, float)) and 0 < v < 300} if isinstance(like, dict) else {}
     try:
         size = len(json.dumps(data))
     except (TypeError, ValueError):
@@ -70,6 +72,7 @@ def _clean_fit(fit):
     return out
 
 
+LIKE_KEYS = {"chest", "waist", "hip", "shoulder", "length", "sleeve", "bicep", "thigh", "rise", "inside"}
 FIT_KEYS = {"chest", "waist", "hip", "neck", "shoulder", "bicep", "wrist", "thigh", "rise", "backLen"}
 
 
@@ -84,7 +87,7 @@ def public_data(data):
     measurements away, so they stay private: a piece redrawn with points added or removed is stored whole, at the
     owner's own size (small moves are stored as offsets and are shown), and notes are the owner's fitting diary."""
     d = dict(data or {})
-    edits = d.get("edits") if isinstance(d.get("edits"), dict) else {}
+    edits: dict = d.get("edits") or {}
     whole = [k for k, e in edits.items() if not (isinstance(e, dict) and e.get("mode") == "offset")]
     if whole and d.get("pattern") != "custom":
         d["edits"] = {k: e for k, e in edits.items() if k not in whole}
@@ -103,6 +106,7 @@ def public_data(data):
         d["size"] = SIZE_NAMES[i]
         d["sized_for_owner"] = True
     d["m"] = None
+    d.pop("like", None)  # the measurements of a garment they wear
     d["fit"] = []  # fit changes from the owner's test garment say something about their body too
     return d
 

@@ -10,13 +10,19 @@ function load(f) { eval(fs.readFileSync(path.join(dir, 'theme/assets', f), 'utf8
 const MY = global.MY;
 let bad = 0;
 const verbose = process.argv.includes('-v');
-for (const fig of ['straight', 'curvy']) for (const size of MY.SIZE_NAMES) for (const key of MY.PATTERN_ORDER) {
+// real bodies outside the size table: very small, very tall, very full
+const BODIES = {
+  small: Object.assign(MY.sizeMeasures('curvy', 'XS'), { chest: 74, waist: 60, hip: 80, shoulder: 34, backLen: 35, armLen: 50, inseam: 64 }),
+  tall: Object.assign(MY.sizeMeasures('straight', 'L'), { backLen: 52, armLen: 72, inseam: 96, rise: 30 }),
+  full: Object.assign(MY.sizeMeasures('curvy', 'XXL'), { chest: 142, waist: 128, hip: 150, bicep: 48, thigh: 84, neck: 46, shoulder: 46 })
+};
+for (const fig of ['straight', 'curvy']) for (const size of MY.SIZE_NAMES.concat(Object.keys(BODIES))) for (const key of MY.PATTERN_ORDER) {
   const pat = MY.PATTERNS[key];
   const variants = [MY.defaultOpts(pat)];
   (pat.opts || []).forEach(o => { if (o.type === 'choice') o.values.forEach(v => { const x = MY.defaultOpts(pat); x[o.key] = v[0]; variants.push(x); }); else { const a = MY.defaultOpts(pat), b = MY.defaultOpts(pat); a[o.key] = o.min; b[o.key] = o.max; variants.push(a, b); } });
   for (const opts of variants) {
     let dr;
-    try { dr = MY.draftProject({ pattern: key, figure: fig, size, opts, m: MY.sizeMeasures(fig, size) }); }
+    try { dr = MY.draftProject({ pattern: key, figure: fig, size, opts, m: BODIES[size] || MY.sizeMeasures(fig, size) }); }
     catch (e) { console.log('THROW', key, fig, size, JSON.stringify(opts), e.stack); bad++; continue; }
     dr.pieces.forEach(pc => {
       if (pc.nodes.length !== pc.segs.length) { console.log('NODES/SEGS', key, pc.id, pc.nodes.length, pc.segs.length); bad++; }

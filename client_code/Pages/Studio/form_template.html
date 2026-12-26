@@ -32,6 +32,8 @@
         </div>
         <nav class="ui-tabs" aria-label="Studio">
           <a href="#studio" anvil:name="tab_draft"><i class="ic ic-pen"></i>Cutting table</a>
+          <a href="#studio" anvil:name="tab_like"><i class="ic ic-heart"></i>Match a favourite</a>
+          <a href="#studio" anvil:name="tab_make"><i class="ic ic-hanger"></i>Flat to finished</a>
           <a href="#studio" anvil:name="tab_fit"><i class="ic ic-cube"></i>Fitting room</a>
           <a href="#studio" anvil:name="tab_lay"><i class="ic ic-layers"></i>Lay plan &amp; print</a>
           <a href="#studio" anvil:name="tab_info"><i class="ic ic-info"></i>Pattern facts</a>
@@ -114,6 +116,18 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- the finished size next to a garment they already love -->
+        <div anvil:name="like_part">
+          <anvil-component type="Make_Your_Own_Clothes.Components.Favourite" name="favourite"></anvil-component>
+          <div class="ui-empty" anvil:name="like_none"><h3>Nothing to compare here</h3><p>This works for clothes drafted from the archive. A bag, or pieces you imported yourself, have no body measurements to match.</p></div>
+        </div>
+
+        <!-- flat pieces to finished garment, seam by seam -->
+        <div anvil:name="make_part" class="st-make">
+          <anvil-component type="Make_Your_Own_Clothes.Components.Assembly" name="assembly"></anvil-component>
+          <div class="ui-empty" anvil:name="make_none"><h3>These pieces have no place on the body yet</h3><p>On the cutting table, open Pieces and choose where each one goes.</p></div>
         </div>
 
         <!-- the fitting room -->

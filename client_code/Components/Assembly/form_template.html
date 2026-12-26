@@ -1,0 +1,33 @@
+---
+custom_component: true
+properties: []
+toolbox_item:
+  title: Flat to finished (3D)
+  group: Make Your Own Clothes
+help_text: |
+  The pattern's real pieces lift off the board, wrap round the figure and close seam by seam (theme/assets/my-nd.js,
+  MY.Assembly on ND.stage). load_project(pr_js, loop, autoplay) before or after it is shown. Everything the canvas does
+  is also a button here: play, a slider, front and back, and one chip per piece.
+---
+<div class="as-host">
+  <div class="as-stage" anvil:name="stage" role="img" aria-label="The pattern pieces moving from the cutting board onto the figure"></div>
+  <div class="as-bar" anvil:name="bar">
+    <anvil-component type="Button" name="play_button" prop:text="Pause" prop:role='["btn", "btn-sm", "btn-primary", "as-play"]'></anvil-component>
+    <label class="as-slide"><span class="ui-sr">From flat pieces to finished garment</span><input type="range" min="0" max="1000" value="0" anvil:name="slider"></label>
+    <anvil-component type="Button" name="turn_button" prop:text="Turn round" prop:role='["btn", "btn-sm", "ic-refresh"]'></anvil-component>
+  </div>
+  <div class="as-now" aria-live="polite">
+    <anvil-component type="Label" name="now_title" prop:role='["as-now-t"]'></anvil-component>
+    <anvil-component type="Label" name="now_text" prop:role='["as-now-s"]'></anvil-component>
+  </div>
+  <div class="as-pick">
+    <div class="as-ask">Which piece is that?</div>
+    <anvil-component type="RepeatingPanel" name="piece_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+    <div class="as-info" anvil:name="info_part">
+      <anvil-component type="Label" name="info_name" prop:role='["as-name"]'></anvil-component>
+      <anvil-component type="Label" name="info_cut" prop:role='["as-cut"]'></anvil-component>
+      <anvil-component type="RepeatingPanel" name="join_panel" prop:item_template="Make_Your_Own_Clothes.Items.JoinRow" prop:role='["as-joins"]'></anvil-component>
+      <anvil-component type="Label" name="info_note" prop:role='["fine-print"]'></anvil-component>
+    </div>
+  </div>
+</div>

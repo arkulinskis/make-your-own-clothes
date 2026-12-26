@@ -203,6 +203,12 @@
       var cone = pc.place && pc.place.type === 'cone';
       // never shorten past most of the piece
       var span = Math.abs(dir.y) ? bb.h : bb.w, dd = Math.max(d, -span * 0.6);
+      // ... and never past the end of the seams that run down to the hem (a short sleeve keeps 2 cm of underarm)
+      pc.segs.forEach(function (s, i) {
+        var nx = pc.segs[(i + 1) % pc.segs.length], pv = pc.segs[(i - 1 + pc.segs.length) % pc.segs.length];
+        if (s.name === hemName || s.fold || /^(dart|edge|cb)/.test(s.name) || (nx.name !== hemName && pv.name !== hemName)) return;
+        dd = Math.max(dd, Math.min(0, 2 - MY.edgeLen(pc, s.name)));
+      });
       ids.forEach(function (i) {
         var n = pc.nodes[i];
         if (cone) { var c = { x: pc.place.cx || 0, y: pc.place.cy || 0 }, rd = g.norm({ x: n.x - c.x, y: n.y - c.y }); moveNode(n, rd.x * dd, rd.y * dd); }

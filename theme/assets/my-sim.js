@@ -174,6 +174,9 @@
       var a0 = i * n + j2, a1 = i * n + (j2 + 1) % n, b0 = a0 + n, b1 = a1 + n;
       idx.push(a0, b0, a1, a1, b0, b1);
     }
+    // levels can run up or down and e1 can be mirrored: turn the faces outward, or the form is lit from the inside
+    var L0 = levels[0], up = levels[levels.length - 1].c, ax = { x: up.x - L0.c.x, y: up.y - L0.c.y, z: up.z - L0.c.z }, p = L0.e1, q = L0.e2;
+    if ((p.y * q.z - p.z * q.y) * ax.x + (p.z * q.x - p.x * q.z) * ax.y + (p.x * q.y - p.y * q.x) * ax.z < 0) for (var f = 0; f < idx.length; f += 3) { var sw = idx[f + 1]; idx[f + 1] = idx[f + 2]; idx[f + 2] = sw; }
     var g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     return g;

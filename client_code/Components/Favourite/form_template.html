@@ -1,0 +1,41 @@
+---
+custom_component: true
+properties: []
+events:
+  - name: apply
+    parameters:
+      - name: items
+  - name: option
+    parameters:
+      - name: key
+      - name: value
+  - name: wants
+    parameters:
+      - name: wants
+toolbox_item:
+  title: Match a favourite
+  group: Make Your Own Clothes
+help_text: |
+  Compares the finished size of the drafted garment with a garment the person already owns, measured flat, and offers
+  the fit changes that close the gap (theme/assets/my-like.js). load(pr_js, mine). Raises apply(items), option(key,
+  value) and wants(wants) when a measurement is typed.
+---
+<div class="lk">
+  <div class="lk-art">
+    <anvil-component type="Make_Your_Own_Clothes.Components.Html" name="art"></anvil-component>
+    <div class="lk-key"><span><i class="lk-k1"></i>This pattern, sewn</span><span anvil:name="fav_key"><i class="lk-k2"></i>Your favourite</span></div>
+  </div>
+  <div class="lk-side">
+    <h2>Make it fit like one you love</h2>
+    <p class="muted">Take a garment you like wearing, button it up and lay it flat without stretching it. Measure the lettered lines and type what you find; leave out any you don't care about. Nothing is redrafted until you press the button.</p>
+    <anvil-component type="RepeatingPanel" name="row_panel" prop:item_template="Make_Your_Own_Clothes.Items.LikeRow" prop:role='["lk-rows"]'></anvil-component>
+    <div class="ui-note" anvil:name="best_part"><anvil-component type="Label" name="best_label" prop:role='["inline"]'></anvil-component>
+      <anvil-component type="Button" name="best_button" prop:role='["btn", "btn-sm"]'></anvil-component></div>
+    <div class="lk-sum" aria-live="polite"><anvil-component type="Label" name="sum_label"></anvil-component></div>
+    <div class="ui-row">
+      <anvil-component type="Button" name="apply_button" prop:text="Redraft to match" prop:role='["btn", "btn-primary", "ic-refresh"]'></anvil-component>
+      <anvil-component type="Button" name="clear_button" prop:text="Clear" prop:role='["btn", "btn-ghost"]'></anvil-component>
+    </div>
+    <p class="ui-hint">A stretchy favourite and a woven pattern (or the other way round) won't feel the same at the same size: compare like with like. The changes land in Fit changes, where you can switch each one off.</p>
+  </div>
+</div>

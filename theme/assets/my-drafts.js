@@ -155,6 +155,7 @@
       s = MY.clamp(s + err * 0.9, -W * 0.15, W * 0.15);
     }
     solveH();
+    L = Math.max(L, h + 4);   // a short sleeve on a deep armhole still needs an underarm seam to sew
     var pc = build(h, W, s);
     pc.info = { capHeight: h, width: W, capLen: capLen(pc), armhole: AHt, ease: capLen(pc) - AHt, shift: s };
     return pc;
@@ -256,7 +257,7 @@
       var xd = fpart * 0.52, hemY = function (x) { return ySide + (yP - ySide) * (wbx + 0.4 - x) / (wbx + 0.4 + ov); };
       f.line(xd + dw / 2, hemY(xd + dw / 2), 'hem', { sa: 1 });
       f.line(xd, t.yc + 4, 'dart1');
-      f.line(xd - dw / 2, hemY(xd - dw / 2) + 0.15, 'dart2');
+      f.line(xd - dw / 2, hemY(xd + dw / 2), 'dart2');
       f.line(-ov, yP, 'hem', { sa: 1 });
       f.line(-ov, yV, 'edge', { sa: 1 });
       var front = f.close('neckV', { sa: 1 }); f.grain(fpart * 0.75, t.yc - 4, fpart * 0.75, t.yw);
@@ -417,7 +418,7 @@
         return pc;
       }
       var cYB = cY + 0.7, back = backLeg(cYB), want = MY.edgeLen(front, 'inseam') - 0.5;
-      for (var bi = 0; bi < 4; bi++) { cYB = MY.clamp(cYB + MY.edgeLen(back, 'inseam') - want, cY - 1, Math.min(cY + 2.5, kneeY - 4)); back = backLeg(cYB); }
+      for (var bi = 0; bi < 4; bi++) { cYB = MY.clamp(cYB + MY.edgeLen(back, 'inseam') - want, cY - 1, Math.min(cY + 4.5, kneeY - 4)); back = backLeg(cYB); }
       return { pieces: [front, back],
         seams: [{ id: 'inseam', label: 'Inside leg seams', a: 'front.inseam', b: 'back.inseam', ease: 0.5 },
           { id: 'side', label: 'Outside leg seams', a: 'front.side', b: 'back.side' },

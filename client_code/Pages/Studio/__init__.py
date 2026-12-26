@@ -8,16 +8,18 @@ from anvil.js import window
 from ._anvil_designer import StudioTemplate
 from ... import my, router, state
 
-TABS = ["draft", "fit", "lay", "info"]
+TABS = ["draft", "like", "make", "fit", "lay", "info"]
 PANELS = ["fit", "alter", "pieces", "seams", "cloth"]
 SIZES = ["XS", "S", "M", "L", "XL", "XXL"]
 SA = [("0.6", "0.6"), ("1", "1"), ("1.5", "1.5"), ("2.5", "2.5 (tailoring)")]
 
 
 class Studio(StudioTemplate):
-    """#studio, #studio/<pid>/<draft|fit|lay|info>: one garment.
+    """#studio, #studio/<pid>/<draft|like|make|fit|lay|info>: one garment.
     draft  the cutting table (Components/CuttingTable, a JavaScript editor) + the side panel: fit options, fit
            changes from a test garment, pieces, seams (truing), cloth
+    like   Match a favourite: the finished size next to a garment they own, measured flat
+    make   flat to finished: the pieces lift off the board and close into the garment (3D)
     fit    the 3D fitting room, step by step
     lay    the lay plan on the cloth, how much to buy, printing, SVG, projector
     info   pattern facts, the maths, the measurements used, notes
@@ -454,6 +456,43 @@ class Studio(StudioTemplate):
         elif r["kind"] == "unphoto":
             self.api.removePhoto()
         self._render_panel()
+
+    # ================================================================== match a favourite, flat to finished
+    def _tab_like(self):
+        ok = self.favourite.load(self.pr, self.mine)
+        self.favourite.visible, self.like_none.visible = ok, not ok
+
+    @handle("favourite", "wants")
+    def favourite_wants(self, wants, **event_args):
+        if self.mine:
+            self.pr.like = my.to_js(wants)
+            self._changed()
+
+    @handle("favourite", "apply")
+    def favourite_apply(self, items, **event_args):
+        if not self.mine or not items:
+            return
+        keep = [f for f in (my.to_py(my.jget(self.pr, "fit", None)) or []) if not str(f.get("id") or "").startswith("lk")]
+        self.pr.fit = my.to_js(keep + items)
+        self._changed()
+        self._head()
+        self._tab_like()
+        state.toast("Redrafted to match your favourite. The changes are listed under Fit changes.", "ok")
+
+    @handle("favourite", "option")
+    def favourite_option(self, key, value, **event_args):
+        if not self.mine:
+            return
+        opts = my.to_py(my.jget(self.pr, "opts", None)) or {}
+        opts[key] = value
+        self.pr.opts = my.to_js(opts)
+        self._changed()
+        self._head()
+        self._tab_like()
+
+    def _tab_make(self):
+        ok = self.assembly.load_project(self.pr)
+        self.assembly.visible, self.make_none.visible = ok, not ok
 
     # ================================================================== the fitting room
     def _tab_fit(self):
