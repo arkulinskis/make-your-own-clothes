@@ -50,7 +50,7 @@ class Tailor(TailorTemplate):
         self.g_kinds.add_event_handler("x-chip", self._kind)
         self.guild_status.visible = False
         if me:
-            self.g_name.text, self.g_email.text = me.get("name") or "", me.get("email") or ""
+            self.g_name.text, self.g_email.text = (me.get("name") or "") if me.get("named") else "", me.get("email") or ""
             g = (state.call_quiet("my_guild") or {}).get("guild")
             if g:
                 self.g_name.text, self.g_city.text, self.g_spec.text = g["name"], g["city"], g["specialties"]

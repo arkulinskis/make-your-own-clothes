@@ -80,7 +80,7 @@ me = call("get_me")
 assert me["name"] == "Ana" and me["is_admin"] is False
 assert ana["last_seen"] is not None
 as_user(bob)
-assert call("get_me")["name"] == "Bob", "a name comes from the email when none is set"
+assert call("get_me")["name"] == "A sewist", "a name never comes from the email address"
 bad(call("update_profile", " x "))
 assert ok(call("update_profile", "  Bob   Stone "))["me"]["name"] == "Bob Stone"
 
@@ -162,10 +162,14 @@ ok(call("delete_project", "p" + "a" * 16))
 assert T.projects.get(pid="p" + "a" * 16) is not None, "can't delete someone else's"
 as_user(ana)
 ok(call("share_project", "p" + "a" * 16, True))
-T.projects.get(pid="p" + "a" * 16)["data"] = dict(T.projects.get(pid="p" + "a" * 16)["data"], m={"chest": 105, "waist": 90})
+T.projects.get(pid="p" + "a" * 16)["data"] = dict(T.projects.get(pid="p" + "a" * 16)["data"], m={"chest": 105, "waist": 90}, notes="my hip needs 2 cm",
+    edits={"front": {"mode": "full", "piece": {"nodes": [[1, 2]]}}, "back": {"mode": "offset", "d": [[1, 0, 0, 0, 0, 0]]}},
+    extraSeams=[{"id": "x1", "a": "front.side", "b": "back.side"}, {"id": "x2", "a": "back.cb", "b": "back.cb"}])
 as_user(bob)
 gp = ok(call("get_project", "p" + "a" * 16))
 assert gp["mine"] is False and gp["project"]["m"] is None and gp["project"]["size"] == "L", "other people never get the owner's measurements"
+assert list(gp["project"]["edits"]) == ["back"] and gp["project"]["private_edits"] == 1 and gp["project"]["notes"] == "", "nothing drawn at the owner's size, no fitting notes"
+assert [s["id"] for s in gp["project"]["extraSeams"]] == ["x2"]
 assert all(p["data"]["m"] is None for p in call("showroom")["projects"] if not p["mine"])
 r = ok(call("admire", "p" + "a" * 16))
 assert r["admired"] == 1 and r["admired_by_me"] is True
@@ -375,7 +379,7 @@ if "legal_server" in M:
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "get_project", "showroom", "join_guild",
-          "commission_board", "commission_detail"}
+          "commission_board", "commission_detail", "lifetime_status", "lifetime_confirm",}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue

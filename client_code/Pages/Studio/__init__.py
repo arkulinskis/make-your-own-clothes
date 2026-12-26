@@ -100,7 +100,9 @@ class Studio(StudioTemplate):
         self.share_button.text = "In the showroom" if my.jget(pr, "shared", False) else "Share"
         self.share_button.role = ["btn", "btn-primary", "ic-hanger"] if my.jget(pr, "shared", False) else ["btn", "ic-hanger"]
         self.banner.visible = not self.mine
-        self.banner_label.text = "You're looking at %s's pattern. Make a copy to redraw, sew and keep it." % (self.owner or "a member")
+        self.banner_label.text = "You're looking at %s's pattern. Make a copy to redraw, sew and keep it.%s" % (
+            self.owner or "a member", " Pieces they redrew from scratch are shown as drafted, because those carry their own measurements."
+            if my.jget(pr, "private_edits", 0) else "")
 
     def _tabs(self):
         for t in TABS:

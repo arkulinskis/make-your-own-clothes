@@ -304,12 +304,13 @@
     return function (x, y) { return [x - cxf, B.hpsY - (y - bb.y0), 30]; };
   }
 
-  MY.buildCloth = function (dr, B, fabric) {
+  MY.bodyMeshes = bodyMeshes;
+  MY.buildCloth = function (dr, B, fabric, target) {   // target: about how many points (2300 unless a small screen asks for fewer)
     var pieces = dr.pieces.filter(function (pc) { return pc.in3d !== false && pc.place && pc.place.type !== 'off'; });
     var fulls = pieces.map(function (pc) { return MY.unfold(pc); });
     var area = 0;
     fulls.forEach(function (f, i) { area += Math.abs(G.area(G.outline(f, 2))) * (pieces[i].pair ? 2 : 1); });
-    var h = MY.clamp(Math.sqrt(area / 2300 * 1.15), 1.7, 3.4);
+    var h = MY.clamp(Math.sqrt(area / (target || 2300) * 1.15), 1.7, target ? 5 : 3.4);
     var C = { inst: [], N: 0, h: h, seams: [], pinsAlways: [] };
     var P3 = [], UV = [], W = [];
     var stretch = [], bend = [], tether = [];

@@ -80,8 +80,18 @@ SIZE_NAMES = ["XS", "S", "M", "L", "XL", "XXL"]
 
 def public_data(data):
     """What other people may see of a garment: never the owner's body measurements.
-    A made-to-measure garment is shown at the nearest standard size instead."""
+    A made-to-measure garment is shown at the nearest standard size instead. Two more things would give the
+    measurements away, so they stay private: a piece redrawn with points added or removed is stored whole, at the
+    owner's own size (small moves are stored as offsets and are shown), and notes are the owner's fitting diary."""
     d = dict(data or {})
+    edits = d.get("edits") if isinstance(d.get("edits"), dict) else {}
+    whole = [k for k, e in edits.items() if not (isinstance(e, dict) and e.get("mode") == "offset")]
+    if whole and d.get("pattern") != "custom":
+        d["edits"] = {k: e for k, e in edits.items() if k not in whole}
+        d["extraSeams"] = [s for s in (d.get("extraSeams") or []) if isinstance(s, dict)
+                           and not any(str(s.get(side) or "").split(".")[0] in whole for side in ("a", "b"))]
+        d["private_edits"] = len(whole)
+    d["notes"] = ""
     m = d.get("m")
     if isinstance(m, dict) and m:
         chests = SIZE_CHEST.get(d.get("figure"), SIZE_CHEST["straight"])
@@ -105,6 +115,8 @@ def _meta(r, me, with_data=True):
          "mine": me is not None and owner == me, "demo": bool(r["is_demo"])}
     if with_data:
         d["data"] = (r["data"] or {}) if d["mine"] else public_data(r["data"])
+        if r["is_demo"] and not d["mine"]:
+            d["data"]["notes"] = (r["data"] or {}).get("notes") or ""   # the shop's own example garments
     return d
 
 

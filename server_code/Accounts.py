@@ -15,7 +15,7 @@ ADMIN_EMAILS = AdminAccess.ADMIN_EMAILS  # from the App Secret `admin_emails`
 def me_dict(user):
     if user is None:
         return None
-    return {"id": user.get_id(), "email": user["email"], "name": C.name_of(user),
+    return {"id": user.get_id(), "email": user["email"], "name": C.name_of(user), "named": bool(user["display_name"]),
             "is_admin": C.is_admin(user), "joined": C.iso(user["signed_up"])}
 
 

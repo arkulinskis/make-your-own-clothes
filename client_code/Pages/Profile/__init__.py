@@ -18,7 +18,7 @@ class Profile(ProfileTemplate):
         self.name_title.text = me.get("name") or ""
         joined = state.month_year(me.get("joined"))
         self.email_line.text = (me.get("email") or "") + (" · member since " + joined if joined else "")
-        self.name_box.text = me.get("name") or ""
+        self.name_box.text = (me.get("name") or "") if me.get("named") else ""
         self.admin_link.visible = bool(me.get("is_admin"))
 
     def _show_theme(self):
