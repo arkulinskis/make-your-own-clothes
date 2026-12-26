@@ -1266,6 +1266,9 @@ a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--
 @media (max-width: 560px) {
   .ui-brand { font-size: .74rem; letter-spacing: 0; gap: 8px; }
   .ui-header :is(.ui-btn, .anvil-role-btn > button, a.anvil-role-btn) { letter-spacing: .04em; }
+  .ui-header-in { padding: 0 12px; gap: 8px; }
+  .ui-header .ui-brand { min-width: 0; flex: 0 1 auto; white-space: normal; }
+  .ui-header-right { flex: none; }
 }
 
 /* tables: ruled like a pattern's cutting list */

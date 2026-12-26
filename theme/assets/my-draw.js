@@ -224,15 +224,22 @@
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="url(#' + pid + ')" opacity=".55"/>';
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" stroke="currentColor" stroke-width=".25"/>';
     if (lay.mode === 'folded') s += '<line x1="0" y1="0" x2="0" y2="' + H + '" stroke="var(--c-oxblood)" stroke-width=".7" stroke-dasharray="3 1 .6 1"/>';
-    for (var y = 10; y < H; y += 10) s += '<line x1="' + (W - 1.5) + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="currentColor" stroke-width=".18"/>' + (y % 50 === 0 ? '<text x="' + (W - 2) + '" y="' + (y + 1) + '" font-size="2.4" text-anchor="end" fill="currentColor">' + y + '</text>' : '');
     lay.placed.forEach(function (pl) {
       var it = pl.item, poly = it.poly.map(function (p) { return P((it.mirror ? it.w - p.x : p.x) + pl.x, p.y + pl.y); });
       s += '<path d="' + MY.polyD(poly) + '" fill="var(--c-surface)" fill-opacity=".86" stroke="' + (pl.over ? 'var(--c-bad)' : 'var(--c-brand)') + '" stroke-width=".35"/>';
       var fs = MY.clamp(Math.min(it.w, it.h) / 7, 1.6, 3.2);
-      s += '<text x="' + f2(pl.x + it.w / 2) + '" y="' + f2(pl.y + it.h / 2) + '" font-size="' + fs + '" font-family="Georgia, serif" font-weight="700" text-anchor="middle" fill="currentColor">' + esc(it.label) + '</text>';
-      if (it.note) s += '<text x="' + f2(pl.x + it.w / 2) + '" y="' + f2(pl.y + it.h / 2 + fs * 1.1) + '" font-size="' + f2(fs * 0.62) + '" text-anchor="middle" fill="currentColor" opacity=".75">' + esc(it.note) + '</text>';
+      // a long name on a narrow piece reads down the piece, below the grain arrow, instead of running over its neighbours
+      var cx = pl.x + it.w / 2, cy = pl.y + it.h / 2, side = it.label.length * fs * 0.62 > it.w - 0.8 && it.h > it.w;
+      if (side) { var top = Math.min(9, it.h / 3) + 1; fs = Math.min(fs, (it.h - top - 1) / (it.label.length * 0.62), it.w / 2.2); cy = pl.y + top + (it.h - top) / 2; }
+      var turn = side ? ' transform="rotate(90 ' + f2(cx) + ' ' + f2(cy) + ')"' : '';
+      var room = side ? it.h - top - 1 : it.w - 0.8, note = it.note || '';
+      if (note.length * 0.52 * fs * 0.62 > room) note = it.mirror ? 'mirror' : note;   // the short word where the long one won't fit
+      var noteFs = note ? Math.min(Math.max(fs * 0.62, 1.1), room / (note.length * 0.52)) : 0;
+      s += '<text x="' + f2(cx) + '" y="' + f2(cy) + '"' + turn + ' font-size="' + f2(fs) + '" font-family="Georgia, serif" font-weight="700" text-anchor="middle" fill="currentColor">' + esc(it.label) + '</text>';
+      if (note) s += '<text x="' + f2(cx) + '" y="' + f2(cy + fs * 1.1) + '"' + turn + ' font-size="' + f2(noteFs) + '" text-anchor="middle" fill="currentColor" opacity=".75">' + esc(note) + '</text>';
       s += '<line x1="' + f2(pl.x + it.w / 2) + '" y1="' + f2(pl.y + 2) + '" x2="' + f2(pl.x + it.w / 2) + '" y2="' + f2(pl.y + Math.min(9, it.h / 3)) + '" stroke="currentColor" stroke-width=".25" marker-end="url(#myArrow)"/>';
     });
+    for (var y = 10; y < H; y += 10) s += '<line x1="' + (W - 1.5) + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="currentColor" stroke-width=".18"/>' + (y % 50 === 0 ? '<text x="' + (W - 2) + '" y="' + (y + 1) + '" font-size="2.4" text-anchor="end" fill="currentColor">' + y + '</text>' : '');
     s += '<text x="' + (W / 2) + '" y="' + (-0.4) + '" font-size="2.2" text-anchor="middle" fill="currentColor">' + (lay.mode === 'folded' ? 'fold  ←  ' + W + ' cm  →  selvedges' : 'selvedge to selvedge, ' + W + ' cm') + '</text>';
     return s + '</svg>';
   };
