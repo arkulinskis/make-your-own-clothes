@@ -385,4 +385,46 @@ for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
         continue
     assert need, "%s is callable by anyone: add require_user=True (or list it in PUBLIC in test_server.py)" % name
 
+# ---------------------------------------------------------------------------------- the people a member sews for
+SET = {"figure": "curvy", "size": "custom", "m": {"height": 170, "chest": 118, "waist": 104, "hip": 126, "neck": 41, "shoulder": 43, "backLen": 42, "armLen": 60,
+                                                  "bicep": 40, "wrist": 18, "inseam": 78, "rise": 31, "thigh": 72}}
+as_user(None)
+assert denied("list_people") and denied("save_person", None, "Mum", SET) and denied("delete_person", "x") and denied("copy_shop_pdf", {}, "x")
+as_user(ana)
+bad(call("save_person", None, "", SET)), bad(call("save_person", None, "Mum", {"m": {"chest": 3}})), bad(call("save_person", 7, "Mum", SET))
+mum = ok(call("save_person", None, "Mum", SET))["person"]
+assert mum["dossier"]["m"]["chest"] == 118 and [p["name"] for p in call("list_people")["people"]] == ["Mum"]
+ok(call("save_person", mum["id"], "Mother", SET))
+as_user(bob)
+assert call("list_people")["people"] == [], "people are private to the member who added them"
+bad(call("save_person", mum["id"], "Mine now", SET)), bad(call("delete_person", mum["id"]))
+as_user(ana)
+ok(call("save_person", None, "Uncle", SET), "free while payments are off")
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_abc123"
+late = person("late@example.com", "Late", )
+late["signed_up"] = now + dt.timedelta(days=400)
+as_user(late)
+ok(call("save_person", None, "One", SET), "the first person is free")
+bad(call("save_person", None, "Two", SET), "the second needs lifetime access")
+SHEET = {"sheet": "a0", "title": "Velvet (Thimble) \\ é", "pages": [{"h": 118.9, "lines": [["thin", 1, 0, 0, 5, 0, 5, 5, 0, 5]], "texts": [[2.5, 3, 0.7, 0, "5 x 5 cm"]]}]}
+bad(call("copy_shop_pdf", SHEET, "x"), "the PDF needs lifetime access")
+del anvil.secrets.SECRETS["stripe_secret_key"]
+as_user(ana)
+f = anvil.server.call("copy_shop_pdf", SHEET, "Velvet/../Thimble")
+data = f.get_bytes()
+import re as _re, zlib as _zlib  # noqa: E402,E401
+assert data.startswith(b"%PDF-") and b"/MediaBox [0 0 2383.9370 3370.3937]" in data, "A0 is 84.1 x 118.9 cm"
+body = _zlib.decompress(data[data.index(b"stream\n") + 7:data.index(b"\nendstream")])
+scale = float(_re.match(rb"([0-9.]+) 0 0 -", body).group(1))
+assert abs(scale * 5 - 141.7323) < 0.001 and b"5.000 5.000 l" in body, "a printed 5 cm is 5 cm"
+for broken in ({}, {"sheet": "a9", "pages": []}, {"sheet": "a0", "pages": [{"lines": [["cut", 1, "a", 2, 3, 4]], "texts": []}]}, {"sheet": "a0", "pages": [{"lines": [["evil", 1, 1, 2, 3, 4]], "texts": []}]}):
+    bad(call("copy_shop_pdf", broken, "x"))
+# a favourite's measurements stay private
+P2 = {"pid": "pabcdef0123", "code": "Fav", "pattern": "tee", "size": "custom", "m": SET["m"], "like": {"chest": 61, "evil": 3, "waist": "x"}, "fabric": "cotton-jersey"}
+ok(call("save_project", P2))
+assert T.projects.get(pid="pabcdef0123")["data"]["like"] == {"chest": 61.0}
+ok(call("share_project", "pabcdef0123", True))
+as_user(bob)
+assert "like" not in call("get_project", "pabcdef0123")["project"], "a favourite's size says something about its owner"
+
 print("ALL OK (%d server functions)" % len(anvil.server.CALLABLES))

@@ -36,7 +36,7 @@
           <a href="#studio" anvil:name="tab_make"><i class="ic ic-hanger"></i>Flat to finished</a>
           <a href="#studio" anvil:name="tab_fit"><i class="ic ic-cube"></i>Fitting room</a>
           <a href="#studio" anvil:name="tab_lay"><i class="ic ic-layers"></i>Lay plan &amp; print</a>
-          <a href="#studio" anvil:name="tab_info"><i class="ic ic-info"></i>Pattern facts</a>
+          <a href="#studio" anvil:name="tab_info"><i class="ic ic-info"></i>Facts, notes &amp; photos</a>
         </nav>
 
         <!-- the cutting table + its side panel -->
@@ -173,10 +173,16 @@
               <anvil-component type="Label" name="print_note" prop:role='["fine-print"]'></anvil-component>
               <div class="ui-row">
                 <anvil-component type="Button" name="print_button" prop:text="Print" prop:role='["btn", "btn-primary", "ic-print"]'></anvil-component>
-                <anvil-component type="Button" name="test_button" prop:text="Test page first" prop:tooltip="Print only the page with the 5 cm test square" prop:role='["btn", "ic-ruler"]'></anvil-component>
-                <anvil-component type="Button" name="svg_button" prop:text="SVG for a copy shop" prop:role='["btn", "ic-download"]'></anvil-component>
+                <anvil-component type="Button" name="test_button" prop:text="Test page first" prop:tooltip="Print only the page with the test squares" prop:role='["btn", "ic-ruler"]'></anvil-component>
+                <anvil-component type="Button" name="svg_button" prop:text="SVG file" prop:role='["btn", "ic-download"]'></anvil-component>
                 <anvil-component type="Button" name="proj_button" prop:text="Projector" prop:role='["btn", "ic-eye"]'></anvil-component>
               </div>
+            </div>
+            <div class="ui-card ui-stack"><h3>One big sheet, no taping</h3>
+              <p class="fine-print">A PDF in true size for a copy shop's wide printer.</p>
+              <div class="st-opt"><label>Sheet</label><anvil-component type="RepeatingPanel" name="cs_chips" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
+              <anvil-component type="Label" name="cs_note" prop:role='["fine-print"]'></anvil-component>
+              <div class="ui-row"><anvil-component type="Button" name="cs_button" prop:text="Download the PDF" prop:role='["btn", "ic-download"]'></anvil-component></div>
             </div>
           </div>
         </div>
@@ -204,6 +210,7 @@
           </div>
           <div class="ui-card st-notes"><h3>Notes</h3>
             <label class="ui-field"><span class="ui-sr">Your notes</span><anvil-component type="TextArea" name="notes_box" prop:placeholder="Fitting notes, changes, where you bought the cloth…" prop:height="120"></anvil-component></label></div>
+          <anvil-component type="Make_Your_Own_Clothes.Components.FittingPhotos" name="photos"></anvil-component>
         </div>
       </div>
     </div>

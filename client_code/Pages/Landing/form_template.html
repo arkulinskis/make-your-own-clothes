@@ -14,7 +14,7 @@ body:has(.lpc-root) {
   /* the landing stays on the light print palette in dark mode too; header, footer and menus follow these tokens */
   --c-bg: #F1E1C6; --c-surface: #FFF8EB; --c-surface-2: #EAD6B4; --c-ink: #2D2926; --c-muted: #4F4740; --c-faint: #7A6E62;
   --c-line: #C9AF86; --c-rule: #2D2926; --c-hard: #2D2926; --c-brand: #9A3B2F; --c-brand-ink: #FFFFFF; --c-red: #B94B3D; --c-accent: #345C55; --c-brass: #B94B3D;
-  --c-fascia: #FFF8EB; --c-fascia-ink: #2D2926; --c-brand-soft: #F2D6C9;
+  --c-fascia: #FFF8EB; --c-fascia-ink: #2D2926; --c-brand-soft: #F2D6C9; --c-tissue: #F7EBD3; --c-accent-ink: #FFF8EB; --c-red-ink: #FFFFFF;
   color-scheme: light;
 }
 html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important; color: #2D2926; }
@@ -31,13 +31,9 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
 .lpc-root :is(.ui-btn, a.anvil-role-btn):active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #2D2926; }
 .lpc-root :is(.ui-btn.primary, .ui-btn.brass) { background: #B94B3D; color: #fff; border-color: #2D2926; }
 .lpc-root .lp-section { padding: 72px 0; }
-.lpc-root .lp-head { text-align: left; max-width: none; margin: 0 0 36px; display: grid; grid-template-columns: auto 1fr; gap: 4px 22px; align-items: end; border-bottom: 3px double #2D2926; padding-bottom: 16px; }
-.lpc-root .lp-head > * { grid-column: 2; }
+.lpc-root .lp-head { text-align: left; max-width: none; margin: 0 0 36px; border-bottom: 3px double #2D2926; padding-bottom: 16px; }
 .lpc-root .lp-head h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); margin: 0; text-transform: uppercase; }
 .lpc-root .lp-head p { color: #4F4740; font-size: 1.04rem; margin: 6px 0 0; }
-.lpc-root .lp-head > .lpc-sec-no { grid-column: 1; grid-row: 1 / span 3; align-self: stretch; display: grid; place-content: center; min-width: 74px; background: #2D2926; color: #F1E1C6;
-  font: 400 2.4rem/1 var(--lpc-slab); padding: 10px 12px; text-align: center; }
-.lpc-root .lpc-sec-no small { display: block; font: 700 .58rem/1 var(--lpc-mono); letter-spacing: .2em; margin-bottom: 4px; }
 
 /* ---------- hero: the pattern envelope ---------- */
 .lpc-root .lp-hero { background: none; color: #2D2926; border: 0; box-shadow: none; padding: 40px 0 24px; }
@@ -55,29 +51,29 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
 .lpc-root .lpc-price b { font: 400 2rem/1 var(--lpc-slab); }
 .lpc-root .lpc-price small { font: 700 .62rem/1.3 var(--lpc-mono); letter-spacing: .12em; text-transform: uppercase; }
 
-.lpc-root .lp-bays { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-areas: "man copy" "door copy"; gap: 18px; margin-top: 18px; align-items: stretch; }
+.lpc-root .lp-bays { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-areas: "copy man" "door man"; gap: 18px 30px; margin-top: 18px; align-items: stretch; }
 .lpc-root .lp-bays > * { position: relative; }
 .lpc-root .lp-win { background: none; border: 0; min-height: 0; overflow: visible; }
 .lpc-root .lp-win::before, .lpc-root .lp-win::after { display: none; content: none; }
 .lpc-root .lp-win .lamp { display: none; }
-.lpc-root .lp-man-win { grid-area: man; min-height: 380px; border: 2px solid #2D2926; overflow: hidden;
-  background-color: #F7EBD3; background-image: radial-gradient(rgba(52, 92, 85, .22) 1px, transparent 1.3px); background-size: 9px 9px; }
-.lpc-root .lpc-sheet { position: absolute; inset: 0; width: 100%; height: 100%; }
-.lpc-root .lp-man { left: 56%; bottom: 34px; width: 52%; transform: translateX(-50%); z-index: 1; filter: drop-shadow(5px 5px 0 rgba(45, 41, 38, .25)); }
-.lpc-root .lpc-sizes { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; border-top: 2px solid #2D2926; background: #FFF8EB; }
-.lpc-root .lpc-sizes span { flex: 1; text-align: center; font: 700 .78rem/1 var(--lpc-mono); padding: 9px 0; border-left: 1px solid #2D2926; }
-.lpc-root .lpc-sizes span:first-child { border-left: 0; background: #2D2926; color: #FFF8EB; flex: 1.6; letter-spacing: .1em; }
+.lpc-root .lpc-scene { grid-area: man; min-width: 0; }
+.lpc-root .lpc-ex { font: 700 .86rem/1.4 var(--lpc-mono); margin: 0 0 8px; color: #2D2926; }
+.lpc-root .as-stage { height: clamp(300px, 34vw, 430px); border-color: #2D2926; }
+.lpc-root .as-bar .anvil-role-btn > button { background: #FFF8EB; color: #2D2926; border-color: #2D2926; }
+.lpc-root .as-bar .anvil-role-btn-primary > button { background: #B94B3D; color: #fff; }
+.lpc-root .as-pick .anvil-role-chip > button { background: #FFF8EB; color: #2D2926; border-color: #2D2926; }
+.lpc-root .as-pick .anvil-role-chip.anvil-role-on > button { background: #345C55; color: #FFF8EB; }
+.lpc-root .as-now { min-height: 7.4em; }
 
 .lpc-root .lp-copy { grid-area: copy; padding: 22px 6px 6px 10px; }
 .lpc-root .lp-copy .eyebrow { color: #9A3B2F; font-size: 1.9rem; transform: rotate(-3deg); transform-origin: left; display: inline-block; }
-.lpc-root .lp-hero h1 { font: 400 clamp(2.5rem, 5.6vw, 4.6rem)/.98 var(--lpc-slab); color: #2D2926; text-shadow: none; margin: 8px 0 18px; text-transform: uppercase; letter-spacing: .005em; }
+.lpc-root .lp-hero h1 { font: 400 clamp(2.4rem, 4.9vw, 4.1rem)/1 var(--lpc-slab); color: #2D2926; text-shadow: none; margin: 8px 0 18px; text-transform: uppercase; letter-spacing: .005em; }
 .lpc-root .lp-hero h1 em { font: 400 1.18em/1 var(--lpc-script); text-transform: none; color: #B94B3D; background: none; -webkit-text-fill-color: #B94B3D; padding-right: .08em; display: inline-block; transform: rotate(-4deg); }
 .lpc-root .lp-lead { color: #2D2926; font-size: 1.06rem; max-width: 36em; margin: 0 0 24px; border-left: 4px solid #B94B3D; padding-left: 16px; }
 .lpc-root .lp-cta { gap: 16px; }
 .lpc-root .lp-hero :is(.ui-btn, a.anvil-role-btn):not(.primary) { background: #FFF8EB; color: #2D2926; border-color: #2D2926; }
-.lpc-root .lp-proof { margin-top: 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 2px solid #2D2926; color: #2D2926; font-size: .86rem; }
-.lpc-root .lp-proof span { padding: 10px 12px; border-left: 1px dashed #2D2926; font-weight: 700; align-items: flex-start; }
-.lpc-root .lp-proof span:first-child { border-left: 0; }
+.lpc-root .lp-proof { margin-top: 26px; display: grid; gap: 10px; color: #2D2926; font-size: .98rem; }
+.lpc-root .lp-proof span { font-weight: 700; align-items: flex-start; }
 .lpc-root .lp-proof :is(.ui-ic, .ic) { color: #345C55; margin-top: 2px; }
 
 /* the door, recut as the tear-off coupon of the envelope */
@@ -117,36 +113,40 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
 .lpc-root .ytf .ytf-len { border-radius: 2px; font-family: var(--lpc-mono); }
 .lpc-root .ytf .ytf-note { color: #FFF8EB; font: 400 .78rem/1.4 var(--lpc-mono); margin-top: 18px; }
 
-/* ---------- how: the instruction sheet ---------- */
-.lpc-root .lp-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border: 2px solid #2D2926; background: #FFF8EB; }
-.lpc-root .lp-step { background: none; border: 0; border-left: 2px dashed #2D2926; border-radius: 0; box-shadow: none; padding: 92px 22px 24px; }
-.lpc-root .lp-step:first-child { border-left: 0; }
-.lpc-root .lp-step::before { content: counter(s); top: 22px; left: 22px; width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #B94B3D; color: #fff; border: 2px solid #2D2926;
-  font: 400 1.7rem/1 var(--lpc-slab); box-shadow: 3px 3px 0 #2D2926; }
-.lpc-root .lp-step h3 { font-size: 1.3rem; text-transform: uppercase; margin-bottom: 8px; }
-.lpc-root .lp-step .muted { color: #2D2926; }
+/* ---------- how: four stops on one line of stitching ---------- */
+.lpc-root .lp-steps { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 34px; padding: 0; margin: 0; list-style: none; counter-reset: s; }
+.lpc-root .lp-steps::before { content: ""; position: absolute; left: 0; right: 0; top: 34px; border-top: 4px dashed #B94B3D; }
+.lpc-root .lp-step { position: relative; background: none; border: 0; box-shadow: none; padding: 0; }
+.lpc-root .lp-step::before { content: counter(s); position: static; display: inline-block; background: #F1E1C6; padding-right: 16px; font: 400 4.4rem/68px var(--lpc-slab); color: #2D2926; margin-bottom: 14px; }
+.lpc-root .lp-step h3 { font-size: 1.3rem; margin: 0 0 8px; }
+.lpc-root .lp-step p { margin: 0; }
 
-/* ---------- shop: six pattern pieces ---------- */
-.lpc-root .lpc-pieces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 26px; counter-reset: pc; }
-.lpc-root .lp-feature { position: relative; counter-increment: pc; background: #FFF8EB; border: 2px solid #2D2926; border-radius: 0; box-shadow: 6px 6px 0 rgba(45, 41, 38, .9); padding: 28px 26px 26px 50px; }
-.lpc-root .lp-feature::before { content: ""; position: absolute; inset: 9px; border: 1.5px dashed rgba(45, 41, 38, .55); pointer-events: none; }
-.lpc-root .lp-feature::after { content: "PIECE " counter(pc, upper-alpha); position: absolute; top: 50%; left: 26px; transform: rotate(-90deg); transform-origin: center;
-  width: 0; height: 0; white-space: nowrap; display: flex; justify-content: center; align-items: center; font: 700 .64rem/1 var(--lpc-mono); letter-spacing: .24em; color: #9A3B2F; }
-.lpc-root .lp-feature:nth-child(3n+2) { background: #F7EBD3; }
-.lpc-root .lp-feature :is(.ui-ic, .ic) { width: 30px; height: 30px; color: #FFF8EB; background: #345C55; padding: 6px; border: 2px solid #2D2926; margin-bottom: 14px; box-sizing: content-box; }
-.lpc-root .lp-feature h3 { font-size: 1.28rem; text-transform: uppercase; margin-bottom: 8px; }
-.lpc-root .lp-feature p { color: #2D2926; }
-.lpc-root .lpc-notch { position: absolute; top: -2px; left: 50%; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 10px solid #2D2926; transform: translateX(-50%); }
+/* ---------- match a favourite: the drawing and the words side by side, on the teal ---------- */
+.lpc-root .lpc-like { background: #345C55; color: #FFF8EB; padding: 76px 0; margin-top: 24px; }
+.lpc-root .lpc-like .ui-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 6vw, 84px); align-items: center; }
+.lpc-root .lpc-like h2 { color: #FFF8EB; font-size: clamp(2rem, 4.4vw, 3.3rem); margin: 0 0 16px; }
+.lpc-root .lpc-like p { font-size: 1.06rem; margin: 0 0 14px; max-width: 34em; }
+.lpc-root .lpc-like .lk-svg { height: auto; max-height: 520px; }
+.lpc-root .lpc-like .lk-g { fill: #FFF8EB; stroke: #2D2926; }
+.lpc-root .lpc-like .lk-m path, .lpc-root .lpc-like .lk-m circle { stroke: #345C55; }
+.lpc-root .lpc-like .lpc-cap { font: 700 .88rem/1.5 var(--lpc-mono); margin-top: 14px; }
 
-/* ---------- archive: the envelope rack ---------- */
-.lpc-root .lp-pats { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 18px; counter-reset: pt; }
-.lpc-root .lp-pat-host { counter-increment: pt; }
-.lpc-root .lp-pat { position: relative; display: block; text-decoration: none; color: #2D2926; background: #FFF8EB; border: 2px solid #2D2926; border-radius: 0; box-shadow: 4px 4px 0 #2D2926; padding: 34px 12px 14px; text-align: center; transition: transform .18s, box-shadow .18s; }
-.lpc-root .lp-pat::before { content: "PATTERN"; position: absolute; left: 0; right: 0; top: 0; padding: 5px 8px; background: #B94B3D; color: #fff; text-align: left; font: 700 .7rem/1 var(--lpc-mono); letter-spacing: .14em; border-bottom: 2px solid #2D2926; }
-.lpc-root .lp-pat:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #2D2926; }
-.lpc-root .lp-pat .t { background-color: #F7EBD3; background-image: radial-gradient(rgba(52, 92, 85, .2) 1px, transparent 1.3px); background-size: 8px 8px; border: 1px solid #2D2926; height: 104px; }
-.lpc-root .lp-pat b { font: 400 1.02rem/1.15 var(--lpc-slab); text-transform: uppercase; margin-top: 10px; color: #2D2926; }
-.lpc-root .lp-pat .small { font: 400 .8rem/1.3 var(--lpc-mono); color: #4F4740; }
+/* ---------- the rest of the shop: a ruled list ---------- */
+.lpc-root .lpc-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 6vw, 84px); margin: 0; }
+.lpc-root .lpc-list > div { padding: 22px 0; border-top: 2px solid #2D2926; }
+.lpc-root .lpc-list dt { font: 400 1.35rem/1.15 var(--lpc-slab); margin-bottom: 8px; }
+.lpc-root .lpc-list dd { margin: 0; max-width: 46ch; }
+
+/* ---------- archive: every pattern laid out on one sheet of tissue ---------- */
+.lpc-root .anvil-role-lp-pats { padding: 34px 26px; background-color: #F7EBD3; background-image: radial-gradient(rgba(52, 92, 85, .22) 1px, transparent 1.3px); background-size: 9px 9px; }
+.lpc-root .anvil-role-lp-pats > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 18px; }
+.lpc-root .lp-pat { display: block; text-decoration: none; color: #2D2926; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; text-align: center; }
+.lpc-root .lp-pat .t { background: none; border: 0; height: 132px; padding: 0; transition: transform .2s; }
+.lpc-root .lp-pat .t svg { max-height: 128px; }
+.lpc-root .lp-pat:hover .t { transform: translateY(-4px); }
+.lpc-root .lp-pat b { font: 400 1.05rem/1.15 var(--lpc-slab); margin-top: 10px; color: #2D2926; }
+.lpc-root .lp-pat:hover b { text-decoration: underline; text-underline-offset: 4px; }
+.lpc-root .lp-pat .small { font: 400 .88rem/1.3 var(--lpc-mono); color: #4F4740; }
 
 /* ---------- FAQ: a ruled notions list ---------- */
 .lpc-root .lp-faq { max-width: none; gap: 0; border-top: 2px solid #2D2926; counter-reset: q; }
@@ -171,11 +171,10 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
   .lpc-root .lp-bays { grid-template-columns: 1fr; grid-template-areas: "copy" "man" "door"; }
-  .lpc-root .lp-man-win { min-height: 340px; }
-  .lpc-root .lp-steps { grid-template-columns: 1fr 1fr; }
-  .lpc-root .lp-step:nth-child(3) { border-left: 0; }
-  .lpc-root .lp-step:nth-child(n+3) { border-top: 2px dashed #2D2926; }
-  .lpc-root .lpc-pieces { grid-template-columns: 1fr 1fr; }
+  .lpc-root .as-stage { height: 80vw; max-height: 520px; }
+  .lpc-root .lp-steps { grid-template-columns: 1fr 1fr; gap: 34px 28px; }
+  .lpc-root .lp-steps::before { display: none; }
+  .lpc-root .lpc-like .ui-wrap { grid-template-columns: 1fr; }
   .lpc-root .ytf .ytf-in { grid-template-columns: 1fr; padding: 24px; }
 }
 @media (max-width: 620px) {
@@ -185,17 +184,12 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
   .lpc-root .lpc-price { grid-column: 1 / -1; border-left: 0; border-top: 2px solid #2D2926; display: flex; gap: 10px; justify-content: center; align-items: baseline; padding: 8px; }
   .lpc-root .lpc-no b { font-size: 2.4rem; }
   .lpc-root .lp-fascia span { letter-spacing: .14em; font-size: .62rem; }
-  .lpc-root .lp-proof { grid-template-columns: 1fr; }
-  .lpc-root .lp-proof span { border-left: 0; border-top: 1px dashed #2D2926; }
-  .lpc-root .lp-proof span:first-child { border-top: 0; }
   .lpc-root .lp-door .frame { width: 84px; }
   .lpc-root .lp-door .step { font-size: .88rem; }
-  .lpc-root .lp-steps, .lpc-root .lpc-pieces { grid-template-columns: 1fr; }
-  .lpc-root .lp-step { border-left: 0; border-top: 2px dashed #2D2926; }
-  .lpc-root .lp-step:first-child { border-top: 0; }
-  .lpc-root .lp-head { grid-template-columns: 1fr; }
-  .lpc-root .lp-head > * { grid-column: 1; }
-  .lpc-root .lp-head > .lpc-sec-no { grid-column: 1; grid-row: auto; justify-self: start; min-width: 0; font-size: 1.6rem; padding: 6px 12px; }
+  .lpc-root .lp-steps, .lpc-root .lpc-list { grid-template-columns: 1fr; }
+  .lpc-root .lp-step { display: grid; grid-template-columns: 62px 1fr; }
+  .lpc-root .lp-step::before { grid-row: 1 / span 2; font-size: 3.2rem; line-height: 1; margin: 0; background: none; }
+  .lpc-root .anvil-role-lp-pats { padding: 24px 12px; } .lpc-root .anvil-role-lp-pats > div { grid-template-columns: 1fr 1fr; }
   .lpc-root .lp-band { padding: 56px 22px 28px; }
   .lpc-root .lp-faq details p { margin-left: 0; }
   .lpc-root .lpc-facts span { flex-basis: 50%; border-top: 1px solid #2D2926; }
@@ -211,33 +205,17 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
             <div class="lpc-price"><b>FREE</b><small>No account needed to start</small></div>
           </div>
           <div class="lp-bays">
-            <div class="lp-win lp-man-win" aria-hidden="true"><span class="lamp"></span>
-              <svg class="lpc-sheet" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-                <g fill="none" stroke="#2D2926">
-                  <path d="M60 40 L200 30 Q250 34 300 60 L330 170 Q300 210 310 330 L70 340 Q80 220 50 160 Z" stroke-width="2" stroke-dasharray="9 6"/>
-                  <path d="M76 56 L198 47 Q244 51 288 74 L314 170 Q286 210 294 316 L86 324 Q96 220 68 162 Z" stroke-width="1.2" opacity=".7"/>
-                  <path d="M150 324 L170 230 L190 324" stroke-width="1.4" stroke-dasharray="4 4" opacity=".8"/>
-                  <path d="M40 90 V300 M34 98 L40 86 L46 98 M34 292 L40 304 L46 292" stroke-width="1.5"/>
-                  <path d="M360 80 V320 M354 88 L360 76 L366 88 M354 312 L360 324 L366 312" stroke="#B94B3D" stroke-width="2"/>
-                  <path d="M120 44 l-6 -10 h12 z M258 44 l-6 -10 h12 z M52 200 l-10 6 v-12 z" fill="#2D2926" stroke="none"/>
-                </g>
-                <g font-family="Courier Prime, Courier New, monospace" font-weight="700" fill="#2D2926">
-                  <text x="22" y="200" font-size="11" letter-spacing="2" transform="rotate(-90 22 200)" text-anchor="middle">PLACE ON FOLD</text>
-                  <text x="378" y="200" font-size="11" letter-spacing="2" fill="#9A3B2F" transform="rotate(90 378 200)" text-anchor="middle">GRAIN LINE</text>
-                  <text x="200" y="20" font-size="12" letter-spacing="1.5" text-anchor="middle">FRONT BODICE · CUT 1 ON FOLD</text>
-                </g>
-              </svg>
-              <div class="lp-man"><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="mannequin"></anvil-component></div>
-              <div class="lpc-sizes"><span>SIZES</span><span>XS</span><span>S</span><span>M</span><span>L</span><span>XL</span><span>XXL</span></div>
+            <div class="lpc-scene">
+              <p class="lpc-ex">Example: a men's shirt in size M. Yours is drafted from your own measurements.</p>
+              <anvil-component type="Make_Your_Own_Clothes.Components.Assembly" name="assembly"></anvil-component>
             </div>
             <a class="lp-door lp-pil" href="#patterns" anvil:name="door">
               <span class="no">No. 7</span><span class="frame"><i>THE<br>WORKSHOP</i><span class="leaf"><span class="gl">OPEN</span><span class="pn"></span></span></span>
               <span class="step"><anvil-component type="Label" name="door_label" prop:role='["inline"]' prop:text="Step inside →"></anvil-component></span>
             </a>
             <div class="lp-win lp-copy"><span class="lamp"></span>
-              <div class="eyebrow">In the window this season</div>
               <h1>Your clothes, <em>cut to you</em>, by you.</h1>
-              <p class="lp-lead">Draft real sewing patterns from your own measurements, redraw them like a tailor, watch them sewn in 3D on a mannequin with your figure, then follow a step-by-step making book. No pattern-cutting degree required.</p>
+              <p class="lp-lead">Type in thirteen measurements and get a real sewing pattern, drafted for your body. See how the flat pieces become the garment, print it at home, and follow the making book one step at a time.</p>
               <div class="lp-cta" anvil:name="cta_guest">
                 <a class="ui-btn primary lg" href="#patterns">Step inside <i class="ic ic-arrow"></i></a>
                 <a class="ui-btn lg" href="#auth/signup">Open an account</a>
@@ -266,33 +244,44 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
 
       <section class="lp-section" id="how">
         <div class="ui-wrap">
-          <div class="lp-head"><span class="lpc-sec-no" aria-hidden="true"><small>SHEET</small>1</span><div class="eyebrow">The fitting, in four parts</div><h2>From tape measure to finished garment</h2><p>The way a bespoke tailor works, rebuilt for your kitchen table.</p></div>
-          <div class="lp-steps">
-            <div class="ui-card lp-step"><h3>Take your measurements</h3><p class="muted">Thirteen numbers, with a diagram for each. Or start from a size.</p></div>
-            <div class="ui-card lp-step"><h3>Choose and redraw a pattern</h3><p class="muted">Eleven classics drafted live to you. Drag points, curve seams, true the lengths.</p></div>
-            <div class="ui-card lp-step"><h3>Fit it, then alter it</h3><p class="muted">Sewn in 3D on a mannequin cut to your numbers. Tried a toile? Type what it needed, "take in 1 cm at the side", and it redrafts.</p></div>
-            <div class="ui-card lp-step"><h3>Follow the making book</h3><p class="muted">Every step with the right needle, stitch, seam finish and iron setting for your fabric.</p></div>
-          </div>
+          <div class="lp-head"><h2>From tape measure to finished garment</h2><p>The way a bespoke tailor works, at your kitchen table.</p></div>
+          <ol class="lp-steps">
+            <li class="lp-step"><h3>Measure</h3><p>Thirteen numbers, with a drawing for each. Or start from a size and measure later.</p></li>
+            <li class="lp-step"><h3>Draft</h3><p>Pick one of eleven classics. It is drawn for you while you watch, and you can move any line.</p></li>
+            <li class="lp-step"><h3>Fit</h3><p>See it sewn in 3D on your figure. After your test garment, type what it needed: "take in 1 cm at the side".</p></li>
+            <li class="lp-step"><h3>Sew</h3><p>Print it in true size and follow the making book, with the right needle, stitch and iron setting for your cloth.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="lpc-like">
+        <div class="ui-wrap">
+          <div><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="like_art"></anvil-component>
+            <p class="lpc-cap">Example: our classic shirt in size M, with the outline of a roomier favourite over it.</p></div>
+          <div><h2>Make it fit like the shirt you already love</h2>
+            <p>Lay your favourite flat and measure it, seven lines at most. You see at once where our pattern would come out wider, shorter or longer.</p>
+            <p>One press redrafts the pattern to match, and every seam still meets the seam it is sewn to.</p>
+            <a class="ui-btn lg" href="#patterns">Choose a pattern to match</a></div>
         </div>
       </section>
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><span class="lpc-sec-no" aria-hidden="true"><small>SHEET</small>2</span><div class="eyebrow">In the shop</div><h2>Everything a tailor keeps behind the counter</h2></div>
-          <div class="ui-grid lpc-pieces">
-            <div class="ui-card lp-feature"><span class="lpc-notch" aria-hidden="true"></span><i class="ic ic-scissors"></i><h3>A pattern archive that fits</h3><p>A men's shirt with collar and cuffs, a tailored jacket, a waistcoat, T-shirt, shift dress, skirts, trousers, kimono, tote and the bodice block. Sleeve caps are solved to fit their armholes.</p></div>
-            <div class="ui-card lp-feature"><span class="lpc-notch" aria-hidden="true"></span><i class="ic ic-pen"></i><h3>A cutting table to redraw on</h3><p>Move points and Bézier handles, add darts, measure, compare every seam in the truing table, see the whole size nest. Undo anything.</p></div>
-            <div class="ui-card lp-feature"><span class="lpc-notch" aria-hidden="true"></span><i class="ic ic-cube"></i><h3>A 3D fitting room</h3><p>A cloth simulation folds the flat pieces at their seam lines onto your mannequin: darts close, skirts sit at the waist, the ease map shows where it's tight.</p></div>
-            <div class="ui-card lp-feature"><span class="lpc-notch" aria-hidden="true"></span><i class="ic ic-ruler"></i><h3>Fit changes in plain words</h3><p>After the toile, type what a tailor would chalk on it: "take in 1 cm at the side, shorten the sleeves 2 cm". The pattern redrafts, and your hand edits stay.</p></div>
-            <div class="ui-card lp-feature"><span class="lpc-notch" aria-hidden="true"></span><i class="ic ic-spool"></i><h3>The cloth room</h3><p>Weights, drape, shrinkage, needles, burn tests, ISO iron dots, Super numbers, weave diagrams and calculators, with sources.</p></div>
-            <div class="ui-card lp-feature"><span class="lpc-notch" aria-hidden="true"></span><i class="ic ic-send"></i><h3>Send it to a seamstress</h3><p>Not every agent sews. Put your docket on the commission board, and local seamstresses and tailors quote for making it. The shop reads every quote before it reaches you.</p></div>
-          </div>
+          <div class="lp-head"><h2>Also behind the counter</h2></div>
+          <dl class="lpc-list">
+            <div><dt>A cutting table to redraw on</dt><dd>Move points and curves, add darts, and check that every pair of seams is the same length. Undo anything.</dd></div>
+            <div><dt>A fitting room in 3D</dt><dd>The cloth hangs on a mannequin cut to your numbers, and a map shows where it is tight.</dd></div>
+            <div><dt>A route for beginners</dt><dd>Five garments in order, from a tote to a shirt. Each one teaches one new skill.</dd></div>
+            <div><dt>A Fit Clinic</dt><dd>Point at the wrinkle you see on your test garment and learn what it means and what to change.</dd></div>
+            <div><dt>The cloth room</dt><dd>Thirty-eight cloths with weight, drape, shrinkage, needle and iron settings, and where the facts come from.</dd></div>
+            <div><dt>Someone to sew it for you</dt><dd>Put your garment on the commission board and tailors send quotes. The shop reads every quote before you see it.</dd></div>
+          </dl>
         </div>
       </section>
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><span class="lpc-sec-no" aria-hidden="true"><small>SHEET</small>3</span><div class="eyebrow">The archive</div><h2>Eleven patterns, drafted to you right now</h2>
+          <div class="lp-head"><h2>Eleven patterns, drafted right now</h2>
             <p><anvil-component type="Label" name="drafted_label" prop:role='["inline"]'></anvil-component></p></div>
           <anvil-component type="RepeatingPanel" name="pattern_panel" prop:item_template="Make_Your_Own_Clothes.Items.LandingPattern" prop:role='["lp-pats"]'></anvil-component>
         </div>
@@ -300,23 +289,23 @@ html:has(.lpc-root), body:has(.lpc-root) { background-color: #F1E1C6 !important;
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-head"><span class="lpc-sec-no" aria-hidden="true"><small>SHEET</small>4</span><h2>Questions at the counter</h2></div>
+          <div class="lp-head"><h2>Questions at the counter</h2></div>
           <div class="lp-faq">
             <details><summary>Do I need to know how to draft patterns?</summary><p>No. Every pattern is drafted for you from your measurements with the classic tailor's block method. Redrawing is optional, and the making book explains every step.</p></details>
-            <details><summary>Is it free?</summary><p>Yes. Drafting, the 3D fitting, fit changes, printing and the making book are free. If a tailor makes a garment for you, you agree the price with them and pay them directly.</p></details>
+            <details><summary>Is it free?</summary><p>Yes. Drafting, the 3D fitting, matching a favourite, fit changes, home printing and the making book are free. Two extras for people who sew a lot, copy-shop PDFs and measurements for several other people, can need one single payment. The app shows the price before you use them, and there is no subscription. If a tailor makes a garment for you, you agree the price with them and pay them directly.</p></details>
             <details><summary>How accurate is the 3D fitting?</summary><p>It is a real cloth simulation (stretch, bending, gravity, friction) on a mannequin built from your numbers, which makes it great for seeing how pieces join and where a garment is tight or loose. It is not a substitute for a toile: always sew a test in cheap calico before cutting good cloth.</p></details>
             <details><summary>What do I do after my toile?</summary><p>Open the garment in the Studio, choose Fit changes, and type what it needed, for example "take in 1 cm at the side, let out the hips half an inch, shorten the sleeves 2 cm". We show how each change is read before anything is redrafted.</p></details>
             <details><summary>How does the commission board work?</summary><p>You post a request from your garment's docket: the cloth, the size, your budget and city, never your name or measurements. Seamstresses and tailors send quotes, which the shop reviews before you see them. Accept one, and only then does that tailor see your full measurements. You decide when to share your email.</p></details>
             <details><summary>Where do the patterns come from?</summary><p>Our own code drafts them, after the block method in classic tailoring manuals such as Vincent's Cutters' Practical Guide and open-source projects like FreeSewing (MIT) and Seamly2D (GPLv3). You can import patterns from those tools too.</p></details>
-            <details><summary>How do I print a pattern?</summary><p>From the Studio's lay plan: tiled A4 or US Letter pages at true scale with a 5 cm test square and a page map, an SVG for a copy shop, or projector mode for your cutting mat.</p></details>
-            <details><summary>Who sees my measurements?</summary><p>Only you, and a tailor whose quote you accept. They stay in your browser, and on your account if you open one. Garments are private unless you share them in the showroom. The Privacy &amp; Terms page has the details.</p></details>
+            <details><summary>How do I print a pattern?</summary><p>From the Studio's lay plan: tiled A4 or US Letter pages at true scale with 5 cm and 2 inch test squares and a page map, one big sheet from a copy shop (A0, A1 or a 36 inch roll), an SVG file, or projector mode for your cutting mat.</p></details>
+            <details><summary>Who sees my measurements?</summary><p>Only you, and a tailor whose quote you accept. They stay in your browser, and on your account if you open one. Fitting photos never leave your device. Garments are private unless you share them in the showroom. The Privacy &amp; Terms page has the details.</p></details>
           </div>
         </div>
       </section>
 
       <section class="lp-section">
         <div class="ui-wrap">
-          <div class="lp-band"><div class="lpc-tape" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span><span>50</span><span>55</span><span>60</span><span>65</span><span>70</span><span>75</span><span>80</span><span>85</span><span>90</span><span>95</span></div><div><h2>The fitting room is open.</h2><p>Take your measurements and draft your first pattern in five minutes.</p></div>
+          <div class="lp-band"><div class="lpc-tape" aria-hidden="true"><span>0</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30</span><span>35</span><span>40</span><span>45</span><span>50</span><span>55</span><span>60</span><span>65</span><span>70</span><span>75</span><span>80</span><span>85</span><span>90</span><span>95</span></div><div><h2>The fitting room is open</h2><p>Take your measurements and draft your first pattern in five minutes.</p></div>
             <a class="ui-btn brass lg" href="#measure"><i class="ic ic-tape"></i>Take my measurements</a></div>
         </div>
       </section>

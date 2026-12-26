@@ -108,6 +108,12 @@ def set_measure(d):
 
 def load_measure():
     """The dossier, fetched from the account first when signed in."""
+    who = measure().get("who")
+    if state.me() and who:   # sewing for someone else: their set, as long as it is still in this account
+        p = next((x for x in people() if x["id"] == who), None)
+        if p:
+            set_measure(dict(p["dossier"], who=p["id"], name=p["name"]))
+            return measure()
     if state.me():
         r = state.call_quiet("get_measurements")
         if r and r.get("dossier") and (r["dossier"] or {}).get("m"):
@@ -117,14 +123,23 @@ def load_measure():
     return measure()
 
 
+def people():
+    """[{id, name, dossier}]: the other people this member sews for."""
+    return ((state.call_quiet("list_people") or {}).get("people") or []) if state.me() else []
+
+
 def save_measure(d):
     set_measure(d)
+    if state.me() and d.get("who"):
+        return state.call("save_person", d["who"], d.get("name"), {k: d.get(k) for k in ("figure", "size", "m")})
     if state.me():
         return state.call("save_measurements", d, units())
     return {"ok": True}
 
 
 def size_label(d):
+    if d.get("name"):
+        return d["name"]
     return "your own measurements" if d.get("size") == "custom" else "size %s (%s figure)" % (
         d.get("size"), "curved" if d.get("figure") == "curvy" else "straight")
 

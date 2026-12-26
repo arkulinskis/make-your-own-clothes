@@ -13,6 +13,7 @@ import anvil.tables as tables
 
 from . import common as C
 from . import DemoData
+from . import Lifetime
 
 MAX_BYTES = 300000
 PID_RE = re.compile(r"^p[0-9a-f]{8,40}$")
@@ -306,6 +307,59 @@ def save_measurements(dossier, units="cm"):
         return C.fail("Some measurements are missing or out of range.")
     me.update(measurements=d, units="in" if units == "in" else "cm")
     return C.ok(dossier=d)
+
+
+# ---------------------------------------------------------------------------- the people a member sews for
+FREE_PEOPLE, MOST_PEOPLE = 1, 40   # one other person is free; more come with lifetime access
+
+
+def _person(r):
+    return {"id": r.get_id(), "name": r["name"], "dossier": r["data"]}
+
+
+def _my_person(me, person_id):
+    r = app_tables.people.get_by_id(person_id) if isinstance(person_id, str) and person_id else None
+    return r if r is not None and r["owner"] == me else None
+
+
+@anvil.server.callable(require_user=True)
+def list_people():
+    me = C.require_user()
+    return {"people": [_person(r) for r in app_tables.people.search(tables.order_by("created"), owner=me)]}
+
+
+@anvil.server.callable(require_user=True)
+def save_person(person_id, name, dossier):
+    """Add (person_id None) or change one person's measurements. Only the member who added them ever sees them."""
+    me = C.require_user()
+    name = C.text(name, 40)
+    d = clean_dossier(dossier)
+    if not name:
+        return C.fail("Please give a name.")
+    if d is None:
+        return C.fail("Some measurements are missing or out of range.")
+    if person_id is not None:
+        r = _my_person(me, person_id)
+        if r is None:
+            return C.fail("That person isn't in your list any more.")
+        r.update(name=name, data=d, updated=C.now())
+        return C.ok(person=_person(r))
+    n = len(app_tables.people.search(owner=me))
+    if n >= FREE_PEOPLE and not Lifetime.unlocked(me):
+        return C.fail(Lifetime.LOCKED_MESSAGE)
+    if n >= MOST_PEOPLE:
+        return C.fail("You can keep up to %d people. Remove one first." % MOST_PEOPLE)
+    return C.ok(person=_person(app_tables.people.add_row(owner=me, name=name, data=d, created=C.now(), updated=C.now())))
+
+
+@anvil.server.callable(require_user=True)
+def delete_person(person_id):
+    me = C.require_user()
+    r = _my_person(me, person_id)
+    if r is None:
+        return C.fail("That person isn't in your list any more.")
+    r.delete()
+    return C.ok()
 
 
 def counts():

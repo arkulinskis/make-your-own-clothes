@@ -1350,3 +1350,60 @@ a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--
 .lk-sum { font-weight: 700; margin: 16px 0 12px; border-top: 3px double var(--c-rule); padding-top: 14px; }
 @media (max-width: 900px) { .lk { grid-template-columns: minmax(0, 1fr); gap: 22px; } .lk-art { position: static; } .lk-svg { height: 44vh; } }
 @media (max-width: 560px) { .lk-row { grid-template-columns: 34px minmax(0, 1fr) 104px; } .lk-now { grid-column: 2; } .lk-what { grid-column: 2 / -1; } .lk-now > span { display: inline; margin-right: 8px; } .lk-now .anvil-role-lk-v { display: inline-block; } }
+
+/* ---------- the beginner's route (#patterns): five stops on one line of stitching ---------- */
+.rt-wrap { margin: 34px 0 44px; }
+.rt-wrap h2, .pa-all { margin: 0 0 6px; }
+.anvil-role-rt-line > div { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 26px; margin-top: 22px; }
+.anvil-role-rt-line > div::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; border-top: 4px dashed var(--c-red); }
+.anvil-role-rt-line > div > *, .rt-host { display: contents; }
+.rt { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.rt-n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--c-rule); background: var(--c-surface); color: var(--c-ink); font: 700 1.1rem/1 var(--font-body); position: relative; }
+.rt.next .rt-n { background: var(--c-red); color: var(--c-red-ink); }
+.rt.done .rt-n { background: var(--c-accent); color: var(--c-accent-ink); }
+.rt-art { height: 128px; display: grid; place-items: center start; margin: 10px 0; }
+.rt-art svg { max-width: 100%; max-height: 120px; }
+.rt-b { display: grid; gap: 4px; justify-items: start; align-content: start; }
+.rt-b h3 { margin: 0; font-size: 1.15rem; }
+.anvil-role-rt-skill { font-weight: 600; color: var(--c-ink); }
+.rt-b .anvil-role-btn { margin-top: 6px; }
+@media (max-width: 860px) {
+  .anvil-role-rt-line > div { grid-template-columns: 1fr; gap: 20px; }
+  .anvil-role-rt-line > div::before { left: 20px; right: auto; top: 0; bottom: 60px; border-top: 0; border-left: 4px dashed var(--c-red); }
+  .rt { display: grid; grid-template-columns: 44px 96px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .rt-art { height: 96px; margin: 0; } .rt-art svg { max-height: 92px; }
+}
+
+/* ---------- the archive as an index, not a wall of cards ---------- */
+.pa-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 0 44px; }
+.pa-grid .pa-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); background: none; border: 0; border-top: 2px solid var(--c-rule); border-radius: 0; box-shadow: none; overflow: visible; }
+.pa-grid .pa-card:hover { transform: none; box-shadow: none; }
+.pa-grid .pa-card .art { background: none; border: 0; height: auto; min-height: 150px; padding: 20px 16px 20px 0; }
+.pa-grid .pa-card .art svg { max-height: 130px; max-width: 100%; }
+.pa-grid .pa-card .body { padding: 20px 0 24px; }
+@media (max-width: 460px) { .pa-grid .pa-card { grid-template-columns: 92px minmax(0, 1fr); } }
+.pa-src { gap: 0 36px; }
+.pa-src .ui-card { background: none; border: 0; border-top: 2px solid var(--c-rule); border-radius: 0; box-shadow: none; padding: 18px 0; }
+
+/* ---------- lay plan and facts: one sheet with rules instead of stacked boxes ---------- */
+.st-laygrid { gap: 32px; }
+.st-laygrid .ui-card { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; }
+.st-laygrid > .ui-stack > .ui-card + .ui-card { border-top: 2px solid var(--c-rule); padding-top: 18px; margin-top: 6px; }
+.st-laygrid h3 { margin: 0; }
+
+/* ---------- people, on the measurement page ---------- */
+.ms-who { border-left: 4px solid var(--c-red); padding: 2px 0 2px 16px; margin-bottom: 22px; display: grid; gap: 8px; }
+.ms-who .ui-hint { margin: 0; max-width: 60ch; }
+
+/* ---------- fitting photos ---------- */
+.fp { margin-top: 32px; border-top: 3px double var(--c-rule); padding-top: 20px; }
+.fp-add { position: relative; cursor: pointer; }
+.fp-add:focus-within { outline: 3px solid var(--c-ink); outline-offset: 3px; }
+.fp-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 20px 0; max-width: 860px; }
+.fp-pair figure { margin: 0; }
+.fp-pair img { width: 100%; height: min(60vh, 560px); object-fit: contain; background: var(--c-surface-2); display: block; }
+.fp-pair figcaption { margin-top: 8px; font-size: .92rem; color: var(--c-ink); }
+.fp-none { height: min(60vh, 560px); display: grid; place-items: center; text-align: center; padding: 16px; border: 2px dashed var(--c-rule); color: var(--c-muted); }
+.fp-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 10px 0; border-top: 1px solid var(--c-line); max-width: 860px; }
+.fp-row img { width: 64px; height: 64px; object-fit: cover; display: block; }
+@media (max-width: 560px) { .fp-row { grid-template-columns: 56px minmax(0, 1fr); } .fp-row > .ui-row { grid-column: 1 / -1; } }

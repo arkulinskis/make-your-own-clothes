@@ -13,6 +13,14 @@
       </div>
       <div class="ms-grid">
         <div>
+          <div class="ms-who" anvil:name="who_part">
+            <b>Whose measurements?</b>
+            <anvil-component type="RepeatingPanel" name="who_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+            <div class="ui-row" anvil:name="add_part"><anvil-component type="TextBox" name="person_box" prop:placeholder="First name or a nickname"></anvil-component>
+              <anvil-component type="Button" name="add_button" prop:text="Add them" prop:role='["btn", "btn-sm", "btn-primary"]'></anvil-component></div>
+            <p class="ui-hint" anvil:name="person_note"><anvil-component type="Label" name="person_text" prop:role='["inline"]'></anvil-component>
+              <anvil-component type="Button" name="remove_button" prop:role='["link-btn"]'></anvil-component></p>
+          </div>
           <div class="ms-bar"><anvil-component type="RepeatingPanel" name="figure_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
           <div class="ms-bar"><span class="small muted">Start from a size:</span>
             <anvil-component type="RepeatingPanel" name="size_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>

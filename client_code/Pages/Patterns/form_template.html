@@ -11,6 +11,12 @@
           <span><anvil-component type="Label" name="dossier_title" prop:role='["strong"]'></anvil-component>
           <anvil-component type="Label" name="dossier_sub" prop:role='["fine-print"]'></anvil-component></span></a>
       </div>
+      <section class="rt-wrap" anvil:name="route_part">
+        <h2>New to sewing? Start here</h2>
+        <p class="muted">Five garments in this order, and each one teaches you one new thing. Mark a garment as Finished in the Studio and it is ticked off here.</p>
+        <anvil-component type="RepeatingPanel" name="route_panel" prop:item_template="Make_Your_Own_Clothes.Items.RouteStop" prop:role='["rt-line"]'></anvil-component>
+      </section>
+      <h2 class="pa-all">The whole archive</h2>
       <div class="pa-kinds">
         <anvil-component type="RepeatingPanel" name="kind_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
       </div>

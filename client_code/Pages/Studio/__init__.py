@@ -6,7 +6,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import StudioTemplate
-from ... import my, router, state
+from ... import lifetime, my, router, state
 
 TABS = ["draft", "like", "make", "fit", "lay", "info"]
 PANELS = ["fit", "alter", "pieces", "seams", "cloth"]
@@ -69,7 +69,7 @@ class Studio(StudioTemplate):
 
     # ------------------------------------------------------------------ head, tabs, saving
     def _wire(self):
-        for name in ("size_chips", "figure_chips", "sa_chips", "lw_chips", "lm_chips", "pp_chips"):
+        for name in ("size_chips", "figure_chips", "sa_chips", "lw_chips", "lm_chips", "pp_chips", "cs_chips"):
             getattr(self, name).add_event_handler("x-chip", self._chip)
         self.opt_panel.add_event_handler("x-opt", self._opt)
         self.piece_panel.add_event_handler("x-piece", self._piece)
@@ -235,8 +235,10 @@ class Studio(StudioTemplate):
             self.size_part.visible = self.figure_part.visible = not custom
             self.size_chips.items = [{"key": s, "label": s, "on": d["size"] == s, "group": "size"} for s in SIZES] + \
                 [{"key": "mine", "label": "My dossier", "on": d["size"] == "mine", "group": "size"}]
-            self.size_hint.text = ("Drafted from your measurements (chest %s)." % d["chest"]) if d["size"] == "mine" else "A standard size."
+            self.size_hint.text = ("Drafted from the measurements kept with this garment (chest %s)." % d["chest"]) if d["size"] == "mine" else "A standard size."
             self.refresh_m.visible = d["size"] == "mine"
+            who = my.measure().get("name")
+            self.refresh_m.text = "use %s's latest measurements" % who if who else "use the latest dossier"
             self.figure_chips.items = [{"key": "straight", "label": "Straight figure", "on": d["figure"] == "straight", "group": "figure"},
                                        {"key": "curvy", "label": "Curved figure", "on": d["figure"] == "curvy", "group": "figure"}]
             self.opt_panel.items = d["opts"]
@@ -289,9 +291,9 @@ class Studio(StudioTemplate):
 
     # ---- panel events
     def _chip(self, key, group=None, **event_args):
-        if group in ("lw", "lm", "pp"):
+        if group in ("lw", "lm", "pp", "cs"):
             o = state.store_get("layOpts", {"width": 150, "mode": "auto", "paper": "a4"})
-            o[{"lw": "width", "lm": "mode", "pp": "paper"}[group]] = int(key) if group == "lw" else key
+            o[{"lw": "width", "lm": "mode", "pp": "paper", "cs": "sheet"}[group]] = int(key) if group == "lw" else key
             state.store_set("layOpts", o)
             self._tab_lay()
             return
@@ -310,7 +312,8 @@ class Studio(StudioTemplate):
     def refresh_m_click(self, **event_args):
         my.load_measure()
         self.api.useDossier()
-        state.toast("Redrafted from your latest dossier.", "ok")
+        who = my.measure().get("name")
+        state.toast("Redrafted from %s." % ("%s's measurements" % who if who else "your latest dossier"), "ok")
 
     def _opt(self, key, value, quiet=False, row=None, **event_args):
         shown = self.api.setOpt(key, value, bool(quiet))
@@ -573,8 +576,31 @@ class Studio(StudioTemplate):
             "Single layer: pieces cut twice are turned over for the second cut."
         self.pp_chips.items = [{"key": k, "label": label, "on": o.get("paper") == k, "group": "pp"} for k, label in (("a4", "A4"), ("letter", "US Letter"))]
         skipped = int(my.jget(pi, "skipped", 0) or 0)
-        self.print_note.text = "%s pages, true scale, with a 5 cm test square, a page map and half-diamond match marks on every join.%s Seam allowance %s included." % (
+        self.print_note.text = "%s pages, true scale, with 5 cm and 2 inch test squares, a page map and half-diamond match marks on every join.%s Seam allowance %s included." % (
             pi.pages, (" %s with no pattern on them left out." % state.plural(skipped, "blank page")) if skipped else "", my.length(self._sa()))
+
+        sheet = o.get("sheet") or "a0"
+        self.cs_chips.items = [{"key": k, "label": label, "on": k == sheet, "group": "cs"} for k, label in (("a0", "A0"), ("a1", "A1"), ("roll36", "36 inch roll"))]
+        cs = M.copyShop(self.dr, self.pr, self._sa(), sheet)
+        n = int(cs.pages.length)
+        self.cs_note.text = ("%s for this garment." % ("One sheet" if n == 1 else "%d sheets" % n)) + \
+            (" A piece is bigger than the paper, so it is split across sheets that butt together. A larger size avoids that." if cs.split else " Every piece is whole.")
+        self.cs_button.text = "Download the PDF" + (" (Lifetime)" if lifetime.badge() else "")
+
+    @handle("cs_button", "click")
+    def cs_button_click(self, **event_args):
+        if not state.me():
+            state.toast("Open a free account first: the PDF is made on our side, from your lines only.", "error")
+            router.go("auth", "signup")
+            return
+        if not lifetime.gate("The copy-shop PDF"):
+            return
+        o = state.store_get("layOpts", {}) or {}
+        doc = my.to_py(window.MY.copyShop(self.dr, self.pr, self._sa(), o.get("sheet") or "a0"))
+        r = state.call("copy_shop_pdf", doc, str(self.pr.code))
+        if r is not None and not isinstance(r, dict):
+            download(r)
+            state.toast("Ask the shop to print at 100 %, not \"fit to page\", and measure the squares.", "ok")
 
     @handle("print_button", "click")
     def print_button_click(self, **event_args):
@@ -585,7 +611,7 @@ class Studio(StudioTemplate):
     def test_button_click(self, **event_args):
         o = state.store_get("layOpts", {"paper": "a4"})
         window.MY.printPattern(self.dr, self.pr, self._sa(), o.get("paper", "a4"), my.to_js({"testOnly": True}))
-        state.toast("Measure the square on the printout: exactly 5 cm? Then print the rest.", "ok")
+        state.toast("Measure the squares on the printout: exactly 5 cm and 2 inches? Then print the rest.", "ok")
 
     @handle("svg_button", "click")
     def svg_button_click(self, **event_args):
@@ -615,6 +641,9 @@ class Studio(StudioTemplate):
         self.notes_box.text = my.jget(self.pr, "notes", "") or ""
         self.notes_box.enabled = self.mine
         state.set_control_attr(self.notes_box, "aria-label", "Notes")
+        self.photos.visible = self.mine
+        if self.mine:
+            self.photos.load(str(self.pr.pid))
 
     @handle("notes_box", "lost_focus")
     def notes_box_lost_focus(self, **event_args):

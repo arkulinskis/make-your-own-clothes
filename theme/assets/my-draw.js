@@ -280,12 +280,17 @@
     });
     return s;
   }
+  /* the two squares every sheet carries: 5 cm and 2 inches (5.08 cm), side by side */
+  function testSquares() {
+    return '<rect x="0" y="0" width="5" height="5" fill="none" stroke="#000" stroke-width=".04"/><text x="2.5" y="2.7" font-size=".7" text-anchor="middle">5 × 5 cm</text>' +
+      '<rect x="7" y="0" width="5.08" height="5.08" fill="none" stroke="#000" stroke-width=".04"/><text x="9.54" y="2.74" font-size=".7" text-anchor="middle">2 × 2 in</text>';
+  }
   MY.patternSvgFile = function (dr, project, sa) {
     var arr = sheetArrange(dr, sa, 110);
-    var W = f2(arr.w + 4), H = f2(arr.h + 4);
-    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + W + 'cm" height="' + H + 'cm" viewBox="-2 -2 ' + W + ' ' + H + '">' +
+    var W = f2(Math.max(arr.w, 14) + 4), H = f2(arr.h + 11);
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + W + 'cm" height="' + H + 'cm" viewBox="-2 -9 ' + W + ' ' + H + '">' +
       '<title>' + esc((project && project.code) || 'Pattern') + ' · Make Your Own Clothes</title>' + MY.svgDefs('#000') +
-      '<rect x="0" y="0" width="5" height="5" fill="none" stroke="#000" stroke-width=".08"/><text x="2.5" y="2.8" font-size=".8" text-anchor="middle">5 cm</text>' +
+      '<g transform="translate(0 -7)">' + testSquares() + '</g>' +
       arrangedSvgBody(dr, project, arr, sa, '#000') + '</svg>';
   };
   /* Which tiles carry part of a piece (by each placed piece's box): blank ones are left out of the print. */
@@ -327,9 +332,9 @@
     var style = '<style>@page { size: ' + (paperKey === 'letter' ? 'letter' : 'A4') + ' portrait; margin: ' + margin + 'cm; }</style>';
     var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     var html = style + '<div class="pg intro" style="width:' + tw + 'cm;height:' + th + 'cm">' +
-      '<h1>' + esc((project && project.code) || 'Your pattern') + '</h1><p><b>' + esc(dr.pat.name) + '</b> · ' + esc(project && project.size === 'custom' ? 'made to your measurements' : 'size ' + (project && project.size)) + ' · seam allowance ' + sa + ' cm included (cut on the solid line, sew on the dashed line).</p>' +
-      '<p>Print at <b>100% / actual size</b> (turn off "fit to page"). Check the test square measures exactly 5 cm. Trim each page along its dotted border and tape them together by their labels: rows A, B, C… from the top, columns 1, 2, 3… from the left. Each half-diamond on an edge meets its other half on the next page: line them up and the pattern lines run straight across.</p>' +
-      '<svg width="5cm" height="5cm" viewBox="0 0 5 5"><rect x=".02" y=".02" width="4.96" height="4.96" fill="none" stroke="#000" stroke-width=".04"/><text x="2.5" y="2.7" font-size=".7" text-anchor="middle">5 × 5 cm</text></svg>' +
+      '<h1>' + esc((project && project.code) || 'Your pattern') + '</h1><p><b>' + esc(dr.pat.name) + '</b> · ' + esc(project && project.size === 'custom' ? 'made to your measurements' : 'size ' + (project && project.size)) + ' · seam allowance ' + MY.len(sa) + ' included (cut on the solid line, sew on the dashed line).</p>' +
+      '<p>Print at <b>100% / actual size</b> (turn off "fit to page"). Check with a ruler: the squares must measure exactly 5 cm and 2 inches. Trim each page along its dotted border and tape them together by their labels: rows A, B, C… from the top, columns 1, 2, 3… from the left. Each half-diamond on an edge meets its other half on the next page: line them up and the pattern lines run straight across.</p>' +
+      '<svg width="12.2cm" height="5.2cm" viewBox="-.06 -.06 12.2 5.2">' + testSquares() + '</svg>' +
       '<p style="margin-top:10pt"><b>' + g.printed + ' pattern pages</b> (' + rows + ' rows × ' + cols + ' columns' + (g.skipped ? '; the ' + g.skipped + ' grey ' + (g.skipped === 1 ? 'one is' : 'ones are') + ' blank and not printed: leave a gap there' : '') + '):</p>' +
       '<svg width="' + Math.min(tw, cols * 3) + 'cm" viewBox="0 0 ' + cols * 10 + ' ' + rows * 14 + '">' + (function () {
         var m = ''; for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var on = g.on(r, c);
@@ -360,6 +365,88 @@
     var paper = PAPER[paperKey] || PAPER.a4, tw = paper.w - 2, th = paper.h - 2, arr = sheetArrange(dr, sa, 3 * tw - 1);
     var g = tileGrid(arr, tw, th);
     return { pages: g.printed + 1, rows: g.rows, cols: g.cols, skipped: g.skipped, w: arr.w, h: arr.h };
+  };
+
+  /* ------------------------------------------------------------------ copy-shop sheets (A0, A1, 36 inch roll)
+     MY.copyShop(dr, project, sa, key) -> {sheet, title, pages: [{h, lines: [[style, close, x, y, x, y...]], texts: [[x, y, size, angle, text]]}], split}
+     in centimetres; server_code/CopyShop.py turns it into a PDF in true size. Pieces are packed whole onto a page and
+     turned a quarter when that is what fits; only a piece bigger than the sheet is split over pages (split = true). */
+  MY.SHEETS = { a0: { w: 84.1, h: 118.9, name: 'A0' }, a1: { w: 59.4, h: 84.1, name: 'A1' }, roll36: { w: 91.44, h: 0, name: '36 inch roll' } };
+  var EDGE = 1.5, HEAD = 7.5;
+  function packPages(items, W, H) {
+    var step = 0.5, bins = Math.floor(W / step), pages = [], out = [];
+    function spot(sky, w, h, top) {
+      var wb = Math.ceil((w + 0.8) / step), best = null;
+      if (w > W) return null;
+      wb = Math.min(wb, bins);
+      for (var x = 0; x <= bins - wb; x++) { var y = top; for (var k = x; k < x + wb; k++) if (sky[k] > y) y = sky[k]; if (y + h <= H && (!best || y < best.y - 1e-6)) best = { x: x, y: y, wb: wb }; }
+      return best;
+    }
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], got = null, p = 0;
+      for (; p <= pages.length && !got; p++) {
+        if (p === pages.length) { if (pages.length > 20) return null; pages.push(new Float32Array(bins).fill(p ? 1.5 : HEAD)); }
+        var up = spot(pages[p], it.w, it.h, 0), side = !up || !isFinite(H) && up.y + it.h > 60 ? spot(pages[p], it.h, it.w, 0) : null;
+        got = up && (!side || up.y + it.h <= side.y + it.w) ? { s: up, turn: false } : side ? { s: side, turn: true } : null;
+        if (!got && p === pages.length - 1 && pages[p].every(function (v) { return v === (p ? 1.5 : HEAD); })) return null;   // bigger than an empty sheet
+        if (got) { var hh = got.turn ? it.w : it.h; for (var k2 = got.s.x; k2 < got.s.x + got.s.wb; k2++) pages[p][k2] = got.s.y + hh + 0.8; out.push({ item: it, page: p, x: got.s.x * step, y: got.s.y, turn: got.turn }); }
+      }
+    }
+    return { placed: out, n: pages.length, sky: pages };
+  }
+  MY.copyShop = function (dr, project, sa, key) {
+    var sh = MY.SHEETS[key] || MY.SHEETS.a0, W = sh.w - 2 * EDGE, H = sh.h ? sh.h - 2 * EDGE : Infinity;
+    var items = dr.pieces.map(function (pc) {   // on paper a bias strip lies straight: its grain arrow says how it goes on the cloth
+      var it = prepare(pc, sa), flat = G.bbox(MY.cutLine(pc, sa));
+      return it.w * it.h > flat.w * flat.h * 1.6 ? Object.assign(prepare(Object.assign({}, pc, { grain: null }), sa), { pc: pc }) : it;
+    }).sort(function (a, b) { return b.h * b.w - a.h * a.w; });
+    // a strip longer than the paper (bias binding, a belt) is not drawn: its size is written on the first sheet instead
+    var strips = items.filter(function (i) { return Math.min(i.w, i.h) < 16 && Math.max(i.w, i.h) > Math.max(W, isFinite(H) ? H - HEAD : 400); });
+    items = items.filter(function (i) { return strips.indexOf(i) < 0; });
+    var r = packPages(items, W, H), split = !r, pages = [], r3 = function (v) { return Math.round(v * 1000) / 1000; };
+    var title = ((project && project.code) || 'Pattern') + ' · ' + dr.pat.name + ' · ' + (project && project.size && project.size !== 'custom' ? 'size ' + project.size : 'made to measure');
+    if (split) {   // a piece larger than the paper: one long arrangement, cut into sheets that butt together
+      var arr = sheetArrange({ pieces: items.map(function (i) { return i.pc; }) }, sa, W);
+      r = { placed: arr.placed.map(function (p) { return { item: p.item, page: 0, x: p.x, y: p.y + HEAD, turn: false }; }), n: 1, long: { w: arr.w, h: arr.h + HEAD } };
+    }
+    for (var n = 0; n < r.n; n++) pages.push({ lines: [], texts: [] });
+    r.placed.forEach(function (pl) {
+      var it = pl.item, pc = it.pc, poly = rotPts(MY.cutLine(pc, sa), it.ang); if (it.flipped) poly = poly.map(function (p) { return P(-p.x, p.y); });
+      var b = G.bbox(poly), pg = pages[pl.page];
+      function tf(p) { var q = G.rot(p, it.ang), x = (it.flipped ? -q.x : q.x) - b.x0, y = q.y - b.y0; return pl.turn ? { x: pl.x + it.h - y, y: pl.y + x } : { x: pl.x + x, y: pl.y + y }; }
+      function line(style, close, pts) { var o = [style, close ? 1 : 0]; pts.forEach(function (p) { var q = tf(p); o.push(r3(q.x), r3(q.y)); }); pg.lines.push(o); }
+      function text(p, size, s, raw) { var q = raw ? p : tf(p); pg.texts.push([r3(q.x), r3(q.y), size, 0, s]); }
+      line('cut', true, MY.cutLine(pc, sa)); line('seam', true, G.outline(pc, 0.25));
+      pc.segs.forEach(function (sg, i) { if (!sg.fold) return; var a = pc.nodes[i], c = pc.nodes[(i + 1) % pc.nodes.length]; line('fold', false, [a, c]); });
+      MY.notches(pc, sa).forEach(function (nt) { for (var k = 0; k < nt.k; k++) { var off = (k - (nt.k - 1) / 2) * 0.5, x = nt.x - nt.ny * off, y = nt.y + nt.nx * off; line('thin', false, [P(x, y), P(x + nt.nx * (nt.len + 0.4), y + nt.ny * (nt.len + 0.4))]); } });
+      if (pc.grain) {
+        var g0 = P(pc.grain[0], pc.grain[1]), g1 = P(pc.grain[2], pc.grain[3]), d = G.norm(G.sub(g1, g0)), nn = P(-d.y, d.x);
+        line('thin', false, [g0, g1]);
+        [[g0, 1], [g1, -1]].forEach(function (e) { var p = e[0], s = e[1]; line('thin', false, [P(p.x + d.x * s + nn.x * 0.4, p.y + d.y * s + nn.y * 0.4), p, P(p.x + d.x * s - nn.x * 0.4, p.y + d.y * s - nn.y * 0.4)]); });
+      }
+      var w = pl.turn ? it.h : it.w, h = pl.turn ? it.w : it.h, fs = MY.clamp(Math.min(w / 9, h / 5), 0.45, 1.5), c0 = { x: pl.x + w / 2, y: pl.y + h / 2 };
+      text(c0, fs, pc.name, true); text({ x: c0.x, y: c0.y + fs * 1.15 }, fs * 0.6, MY.cutText(pc), true);
+    });
+    // the head of the first sheet: what it is, and the two squares to check the scale with
+    var first = pages[0], box = function (x, s) { return ['thin', 1, x, 0.4, x + s, 0.4, x + s, 0.4 + s, x, 0.4 + s]; };
+    first.lines.push(box(0, 5), box(6.5, 5.08));
+    first.texts.push([2.5, 3.1, 0.7, 0, '5 x 5 cm'], [9.04, 3.1, 0.7, 0, '2 x 2 in'], [13.2, 1.6, 0.9, 1, title], [13.2, 3, 0.6, 1, 'Print at 100 %, actual size. Measure the squares before cutting.'],
+      [13.2, 4.2, 0.6, 1, 'Seam allowance ' + MY.len(sa) + ' included. Cut on the solid line, sew on the dashed line.'], [13.2, 5.4, 0.6, 1, 'Make Your Own Clothes, clothes.arvifun.com']);
+    if (strips.length) first.texts.push([13.2, 6.6, 0.6, 1, 'Not drawn, cut as strips: ' + strips.map(function (i) { return i.pc.name + ' ' + MY.len(Math.max(i.w, i.h)) + ' by ' + MY.len(Math.min(i.w, i.h)) + ' (' + MY.cutText(i.pc).toLowerCase() + ')'; }).join(', ') + '.']);
+    if (split) {
+      var cols = Math.ceil(r.long.w / W - 1e-6), rows = Math.ceil(r.long.h / H - 1e-6), src = pages[0], all = [];
+      for (var ro = 0; ro < rows; ro++) for (var c = 0; c < cols; c++) all.push({ ox: c * W, oy: ro * H, name: 'ABCDEFGHIJ'.charAt(ro) + (c + 1) });
+      var marks = [];
+      for (var c2 = 1; c2 < cols; c2++) for (var ro2 = 0; ro2 < rows; ro2++) [0.25, 0.75].forEach(function (f) { var x = c2 * W, y = (ro2 + f) * H; marks.push(['thin', 1, x, y - 1, x + 1, y, x, y + 1, x - 1, y]); });
+      for (var ro3 = 1; ro3 < rows; ro3++) for (var c3 = 0; c3 < cols; c3++) [0.25, 0.75].forEach(function (f) { var x = (c3 + f) * W, y = ro3 * H; marks.push(['thin', 1, x - 1, y, x, y - 1, x + 1, y, x, y + 1]); });
+      pages = all.map(function (o) {
+        function mv(l) { return [l[0], l[1]].concat(l.slice(2).map(function (v, i) { return r3(v - (i % 2 ? o.oy : o.ox)); })); }
+        return { clip: true, lines: src.lines.concat(marks).map(mv).filter(function (l) { var xs = l.slice(2).filter(function (v, i) { return i % 2 === 0; }), ys = l.slice(2).filter(function (v, i) { return i % 2; }); return Math.max.apply(null, xs) >= 0 && Math.min.apply(null, xs) <= W && Math.max.apply(null, ys) >= 0 && Math.min.apply(null, ys) <= H; }),
+          texts: src.texts.map(function (t) { return [r3(t[0] - o.ox), r3(t[1] - o.oy)].concat(t.slice(2)); }).filter(function (t) { return t[0] > -20 && t[0] < W + 20 && t[1] > -2 && t[1] < H + 2; }).concat([[0.4, H - 0.5, 0.7, 1, 'Sheet ' + o.name + (all.length > 1 ? ': join the half diamonds' : '')]]) };
+      }).filter(function (p) { return p.lines.length; });
+    } else pages.forEach(function (p, i) { if (i) p.texts.push([0, 0.9, 0.7, 1, title + ' · sheet ' + (i + 1) + ' of ' + pages.length]); });
+    pages.forEach(function (p, i) { p.h = sh.h || Math.ceil(Math.max.apply(null, Array.prototype.slice.call(r.sky[i])) + 2 * EDGE); });
+    return { sheet: MY.SHEETS[key] ? key : 'a0', title: title, pages: pages, split: split };
   };
 
   /* ------------------------------------------------------------------ projector mode: the pattern at 1:1 on a cutting mat */

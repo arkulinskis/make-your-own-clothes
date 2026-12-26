@@ -67,6 +67,11 @@ class Admin(AdminTemplate):
         self.guild_panel.items = d["tailors"]
         self.no_guild.visible = not d["tailors"]
 
+    @handle("sales_button", "click")
+    def sales_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], large=True, role="app-dialog")
+
     # ---- feedback
     def _feedback(self):
         d: dict = state.call("list_feedback", None) or {"items": [], "counts": {}}

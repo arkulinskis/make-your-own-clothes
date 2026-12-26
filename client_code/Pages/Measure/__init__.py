@@ -4,7 +4,7 @@ from anvil import *
 from anvil.js import window
 
 from ._anvil_designer import MeasureTemplate
-from ... import my, state
+from ... import lifetime, my, state
 
 SIZES = ["XS", "S", "M", "L", "XL", "XXL"]
 
@@ -20,15 +20,76 @@ class Measure(MeasureTemplate):
         self.focus = "chest"
         self._defs = json.loads(window.MY.measureFields())
         self._later = my.Later(self._refresh_3d, 400)
-        for p in (self.figure_panel, self.size_panel, self.unit_panel):
+        self._people: list = []
+        self._adding = False
+        for p in (self.figure_panel, self.size_panel, self.unit_panel, self.who_panel):
             p.add_event_handler("x-chip", self._chip)
         self.fields.add_event_handler("x-measure", self._typed)
         self.fields.add_event_handler("x-focus", self._focused)
         self.guest_note.visible = not state.me()
+        self.who_part.visible = bool(state.me())
+        self._who()
         self.draw()
         self.fit.load_body(self.d["m"], self.d["figure"])
         self.fit.frame(100, 340)
         self.fit.toggle("spin", True)
+
+    # ------------------------------------------------------------------ the people I sew for
+    def _who(self):
+        """The row of names. The chosen person's measurements are the dossier every pattern drafts from."""
+        if not state.me():
+            return
+        self._people = my.people()
+        now = self.d.get("who")
+        self.who_panel.items = [{"key": "", "label": "Me", "on": not now, "group": "who"}] + \
+            [{"key": p["id"], "label": p["name"], "on": p["id"] == now, "group": "who"} for p in self._people] + \
+            [{"key": "+", "label": "Someone else", "on": self._adding, "group": "who"}]
+        self.add_part.visible = self._adding
+        self.person_note.visible = bool(now)
+        if now:
+            self.person_text.text = "New patterns are drafted for %s until you choose Me again. Ask before you keep someone's measurements; only you can see them." % self.d["name"]
+            self.remove_button.text = "Remove %s" % self.d["name"]
+
+    def _switch(self, who):
+        self._adding = False
+        p = next((x for x in self._people if x["id"] == who), None)
+        if p:
+            self.d = dict(p["dossier"], who=p["id"], name=p["name"])
+            my.set_measure(self.d)
+        else:
+            my.set_measure({k: v for k, v in self.d.items() if k not in ("who", "name")})
+            self.d = my.load_measure()
+        self._who()
+        self.draw()
+        self._refresh_3d()
+
+    @handle("person_box", "pressed_enter")
+    def person_box_pressed_enter(self, **event_args):
+        self.add_button_click()
+
+    @handle("add_button", "click")
+    def add_button_click(self, **event_args):
+        name = (self.person_box.text or "").strip()
+        if not name:
+            state.toast("Type a name first.", "error")
+            return
+        if self._people and not lifetime.gate("More people to sew for"):
+            return
+        start = {"figure": self.d["figure"], "size": "M", "m": my.to_py(window.MY.sizeMeasures(self.d["figure"], "M"))}
+        r = state.call("save_person", None, name, start)
+        if r:
+            self.person_box.text = ""
+            self._people = my.people()
+            self._switch(r["person"]["id"])
+            state.toast("Now type in %s's measurements and save." % r["person"]["name"], "ok")
+
+    @handle("remove_button", "click")
+    def remove_button_click(self, **event_args):
+        if confirm("Their measurements are deleted. Garments you already drafted for them stay as they are.", title="Remove %s?" % self.d["name"],
+                   buttons=[("Cancel", False), ("Remove", True)], role="app-dialog"):
+            if state.call("delete_person", self.d["who"]):
+                self._people = []
+                self._switch("")
 
     def _u(self, cm):
         return round(cm / 2.54, 2) if my.units() == "in" else round(cm, 1)
@@ -58,6 +119,13 @@ class Measure(MeasureTemplate):
         self.diagram.focus(self.focus)
 
     def _chip(self, key, group=None, **event_args):
+        if group == "who":
+            if key == "+":
+                self._adding = not self._adding
+                self._who()
+            elif key != (self.d.get("who") or ""):
+                self._switch(key)
+            return
         if group == "units":
             window.MY.setUnits(key)
         elif group == "figure":
@@ -120,6 +188,7 @@ class Measure(MeasureTemplate):
         self.save_button.enabled = False
         try:
             if my.save_measure(self.d):
-                state.toast("Dossier saved. The patterns now draft to you.", "ok")
+                self._who()
+                state.toast("Dossier saved. The patterns now draft to %s." % (self.d.get("name") or "you"), "ok")
         finally:
             self.save_button.enabled = True

@@ -1,0 +1,20 @@
+---
+custom_component: true
+properties: []
+toolbox_item:
+  title: Fitting photos
+  group: Make Your Own Clothes
+help_text: |
+  Before and after photos of test garments, kept on this device only (theme/assets/my-photos.js). load(pid).
+---
+<div class="fp">
+  <h3>Before and after</h3>
+  <p class="muted">Take a photo at each fitting, from the same spot, and compare two of them side by side. The photos stay on this device: they are never sent to us, never shared, and are not in your account.</p>
+  <label class="ui-btn fp-add"><i class="ic ic-camera"></i>Add a photo<input class="ui-sr" type="file" accept="image/*" anvil:name="file_in" anvil:on-dom:change="self.file_change"></label>
+  <anvil-component type="Label" name="msg" prop:role='["msg-error"]' prop:visible="false"></anvil-component>
+  <div class="fp-pair" anvil:name="pair">
+    <figure><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="before"></anvil-component><figcaption><b>Before</b> <anvil-component type="Label" name="before_cap" prop:role='["inline"]'></anvil-component></figcaption></figure>
+    <figure><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="after"></anvil-component><figcaption><b>After</b> <anvil-component type="Label" name="after_cap" prop:role='["inline"]'></anvil-component></figcaption></figure>
+  </div>
+  <anvil-component type="RepeatingPanel" name="row_panel" prop:item_template="Make_Your_Own_Clothes.Items.PhotoRow" prop:role='["fp-rows"]'></anvil-component>
+</div>
