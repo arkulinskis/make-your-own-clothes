@@ -196,7 +196,7 @@
         } else {
           var full = MY.unfold(pc), it2 = prepare(full, sa);
           var n = pc.pair ? 2 : (pc.cut || 1);
-          for (var k = 0; k < n; k++) items.push(Object.assign({}, it2, { fold: false, mirror: k === 1, note: k === 1 ? 'turned over (mirror)' : '' }));
+          for (var k = 0; k < n; k++) items.push(Object.assign({}, it2, { fold: false, mirror: k % 2 === 1, note: k % 2 === 1 ? 'turned over (mirror)' : '' }));
         }
       });
       items.sort(function (a, b) { return (b.fold - a.fold) || (b.h * b.w - a.h * a.w); });
