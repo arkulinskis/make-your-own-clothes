@@ -15,18 +15,20 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
 
 **For everyone (no account needed; work is kept in the browser):**
 - **Landing** (`#landing`): the shopfront hero (the door opens on hover / focus), the Watch section, how it works, features,
-  the eleven patterns drafted live at your measurements, FAQ.
+  the eleven patterns drafted live at your measurements, FAQ. The hero shows a shirt going from flat pieces to finished
+  in 3D (an example in size M; pause, slider, turn round).
 - **Measurement dossier** (`#measure`): 13 measurements with how-to-measure help and a highlighted body diagram, size presets
   (XS–XXL, straight and curved figures), cm / inches, sanity checks, and a rotating 3D mannequin built from the numbers.
   **Measure with me**: a guided session, one measurement at a time with the figure highlighted, tricks for measuring on
   your own (or tips for a helper), two readings each (a third when they differ by more than 1 cm) and the average.
+  **People I sew for**: members can keep named sets of measurements (one free, up to 40 with lifetime access).
 - **Pattern archive** (`#patterns/<kind>`): eleven parametric patterns drafted live to your measurements: T-shirt, **men's
   shirt** (two-piece collar on a stand, button front with plackets, back yoke with a box pleat, sleeve plackets, barrel or
   double cuffs, curved or straight hem), waistcoat, **tailored jacket** (notch lapels, three-piece body with a side panel and
   a centre-back seam shaped at the waist, sleeve cap solved to the armhole and split at the panel seams, collar, facing,
   flap pockets, breast welt), shift dress, A-line skirt, circle skirt, drawstring trousers, kimono jacket, tote bag, bodice
   block. Details show the maths, the notions, suggested cloths and the open-source designs they follow. Bring your own
-  pattern (SVG import / photo trace).
+  pattern (SVG import / photo trace). A **beginner's route** of five garments teaches one new skill at a time.
 - **Studio** (`#studio/<pid>/<tab>`), one garment:
   - *Cutting table* (draft): move points and Bézier handles, add / delete points, curve or corner, measure, the needle tool
     (sew any two edges into a new seam), trace a photo, import an SVG; undo / redo; size nest overlay. Side panel: fit
@@ -43,10 +45,16 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
     cutting-table fix instead.
   - *Fitting room* (fit): the pieces wrapped round the mannequin and sewn seam by seam (cloth simulation); steps of the
     making book, "Sew it all", front / side / back, ease map, turn, a breeze.
+  - *Match a favourite* (like): lay a garment you already love flat, type what you measure, and see it against this
+    pattern's finished size, drawn one over the other; one press turns the differences into fit changes.
+  - *Flat to finished* (make): the real pieces lift off the table, wrap your figure and close seam by seam in 3D, with
+    each piece and seam named.
   - *Lay plan* (lay): cutting layout on folded or single-layer cloth (112 / 140 / 150 cm), how much to buy (incl. shrinkage),
     print at true scale on A4 / US Letter (blank pages left out, half-diamond match marks on every join, a "Test page
-    first" button that prints only the 5 cm square), SVG for a copy shop, projector mode.
-  - *Pattern facts* (info): about, the drafting maths, measurements used, open-source references, notes.
+    first" button that prints only the 5 cm square), SVG for a copy shop, projector mode,
+    and a **copy-shop PDF** on A0, A1 or 36 inch paper at true scale (part of lifetime access).
+  - *Pattern facts* (info): about, the drafting maths, measurements used, open-source references, notes, and
+    fitting photos before and after (they stay in this browser, never uploaded).
 - **Making book** (`#book/<pid>`): prep, cutting, every sewing step with needle / stitch / seam allowance / finish / pressing
   for the chosen cloth, seam diagrams, a 3D view per step, progress ticks, confetti on "mission complete", print.
 - **Cloth room** (`#fabrics/<tab>/<key>`): 38 cloths, 14 fibres, weave and knit diagrams, ISO iron dots, care symbols,
@@ -86,7 +94,7 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
 1. In the Anvil editor: **Create app → Clone from GitHub**, and paste `https://github.com/arkulinskis/make-your-own-clothes`.
 2. **Users** service: email + password and "Continue with Google", sign-up allowed (already set in `anvil.yaml`; check it).
 3. Open the app in the editor. If it shows a **Schema Mismatch** alert, choose **"The schema of the source code is correct"**
-   (the commission board adds tables `bids` and `bid_messages` and columns on `commissions` and `tailors`).
+   (tables `bids`, `bid_messages`, `people` and `lifetime_purchases`, columns on `commissions` and `tailors`).
 4. **Run** it and sign up with **your admin email** (App Secret `admin_emails`) straight away (that account becomes the admin).
 5. **Publish** (Publish → public URL, or your own domain).
 
@@ -125,8 +133,9 @@ node tools/testing/simtest.js . shirt    # sew a pattern in the cloth sim withou
 ```
 client_code/   startup, router, state, auth, my (storage facade + engine wrappers), legal;
                Layouts/Shell, Pages/*, Items/* (RepeatingPanel rows), Components/* (engine wrappers), Dialogs/*
-server_code/   common, Accounts, Admin, DemoData, Feedback, Projects, Tailors (the commission desk), SchemaCheck, kits
+server_code/   common, Accounts, Admin, DemoData, Feedback, Projects, Tailors (the commission desk), SchemaCheck, kits,
+               CopyShop (the PDF writer), Lifetime (one-time price)
 theme/assets/  app.css, icons.css, app-kit.js, my-*.js (the drafting, fit, drawing, 3D, book and cutting-table engines),
                three.min.js, pictures
-tools/         check.py, assets.py, ui_test.py + ui/, live/drive.mjs, testing/ (server tests, drafttest, fittest, simtest)
+tools/         check.py, assets.py, ui_test.py + ui/, live/drive.mjs, testing/ (server tests, drafttest, fittest, liketest, simtest)
 ```

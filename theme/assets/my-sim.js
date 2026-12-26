@@ -200,6 +200,12 @@
     [-1, 1].forEach(function (s) {
       var L = [];
       for (var q = 0; q <= 24; q++) { var yy = B.crotchY + 4 - (B.crotchY + 4 - 4) * q / 24; L.push({ c: { x: s * B.legCX(yy), y: yy, z: 0 }, e1: X, e2: Z, r1: B.legR(yy), r2: B.legR(yy) }); }
+      // drawing only: run each leg up under the hip so it blends into the torso instead of stopping at a ledge
+      var yT = B.crotchY + 4, yH = Math.max(yT + 6, B.hipY), rT = B.legR(yT), out0 = B.legCX(yT) + rT, inn = B.legCX(yT) - rT;
+      for (var h = 1; h <= 8; h++) {
+        var u = h / 8, e = u * u * (3 - 2 * u), yh = yT + (yH - yT) * u, rg = B.ringAt(yh), o = out0 + (rg.a - 0.4 - out0) * e;
+        L.unshift({ c: { x: s * (o + inn) / 2, y: yh, z: rg.cz * e }, e1: X, e2: Z, r1: (o - inn) / 2, r2: rT + (Math.min(rT, rg.b * 0.8) - rT) * e });
+      }
       grp.add(new THREE.Mesh(loft(THREE, L, 24), mat));
     });
     // arms

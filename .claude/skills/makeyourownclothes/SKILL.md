@@ -104,6 +104,16 @@ contact_shared, reviewed, reviewed_by), **bid_messages** (bid, request, sender, 
   {key: cm}; the Measure page merges it, sets size "custom" and keeps it in the browser until Save.
 - **Printing** (my-draw.js): tileGrid() leaves out tiles no piece's box touches, matchMarks() draws half-diamonds on joins
   between printed pages (once, in pattern space; each page's viewBox clips it), `opts.testOnly` prints the intro page only.
+- **Match a favourite** (my-like.js, Components/Favourite, 2026-12-25): `MY.finished(pr)` measures the sewn garment,
+  `MY.likeMatch` returns fit items with ids `lk-*` (a new match replaces the old ones). `like` is saved with the project
+  and stripped in public_data. After a drafting change: `node tools/testing/liketest.js .`.
+- **Flat to finished** (my-nd.js, Components/Assembly): `MY.Assembly` reuses the app's own three.js and pieces.
+- **Copy-shop PDF**: `MY.copyShop` (my-draw.js) places the pieces, server_code/CopyShop.py writes the PDF behind
+  `Lifetime.unlocked`. Points are cm x 72 / 2.54; never scale to fit.
+- **People**: table `people`; the free limit is in Projects.py. **Fitting photos**: my-photos.js, IndexedDB only; never
+  send them to the server.
+- **Lifetime price**: server_code/lifetime_config.py. Drafting, fitting and home printing stay free.
+- **Names strangers see**: only a typed name or a neutral word, never one built from an email address.
 - Timers: never `Timer()` in code (it doesn't tick unless placed on a form): use `my.Later`.
 
 ## Gotchas
