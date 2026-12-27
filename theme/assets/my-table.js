@@ -306,11 +306,16 @@
     var api = {
       panel: function () {
         var pat = dr.pat || {};
-        var optsOut = pr.pattern === 'custom' ? [] : (pat.opts || []).map(function (o) {
-          var v = pr.opts && pr.opts[o.key] != null ? pr.opts[o.key] : o.def;
-          return { key: o.key, label: o.label, type: o.type, values: o.values || [], min: o.min, max: o.max, step: o.step, unit: o.unit || '',
-            value: o.type === 'choice' ? String(v) : +v, shown: o.type === 'choice' ? '' : (o.unit === 'cm' ? MY.len(+v) : String(v)) };
-        });
+        var set = pr.pattern === 'custom' ? null : MY.settleOpts(pat, pr.opts), now = set ? set.o : {};
+        var optsOut = set ? (pat.opts || []).filter(function (o) { return MY.optShown(pat, o, now); }).map(function (o) {
+          var v = now[o.key], no = MY.optBlocked(pat, o, now);
+          return { key: o.key, label: o.label, type: o.type, values: (o.values || []).filter(function (x) { return !no.some(function (n) { return n[0] === x[0]; }); }), min: o.min, max: o.max, step: o.step, unit: o.unit || '',
+            value: o.type === 'choice' ? String(v) : +v, shown: o.type === 'choice' ? '' : (o.unit === 'cm' ? MY.len(+v) : String(v)),
+            why: no.map(function (n) { return n[1] + ' isn\'t offered here. ' + n[2]; }).join(' ') };
+        }) : [];
+        var whole = dr.pieces.filter(function (pc) { return pc.edited === 'full'; }).map(function (pc) { return pc.name; }), asides = [];
+        if ((dr.aside || []).length) asides.push('Your hand edits on ' + dr.aside.join(', ') + ' are set aside: they were made on another design. They come back when you choose it again.');
+        if (whole.length && set) asides.push(whole.join(', ') + (whole.length > 1 ? ' were' : ' was') + ' redrawn by hand with new points, so the design choices no longer change ' + (whole.length > 1 ? 'them.' : 'it.') + ' Check the seams panel.');
         var pieces = dr.pieces.map(function (pc) {
           var names = pc.segs.map(function (s) { return s.name; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join('+');
           return { id: pc.id, name: pc.name, cut: MY.cutText(pc), points: pc.nodes.length, round: MY.len(MY.edgeLen(pc, names), 0),
@@ -324,7 +329,7 @@
         }
         var f = MY.fabric(pr.fabric), look = MY.look(pr);
         return JSON.stringify({ pattern: pr.pattern, name: pat.name || 'Your own pattern', sa: pr.sa != null ? pr.sa : pat.sa, saShown: MY.len(pr.sa != null ? pr.sa : pat.sa),
-          size: pr.m ? 'mine' : pr.size, figure: pr.figure || 'straight', chest: pr.m ? MY.len(pr.m.chest, 0) : '', info: dr.info || [], opts: optsOut,
+          size: pr.m ? 'mine' : pr.size, figure: pr.figure || 'straight', chest: pr.m ? MY.len(pr.m.chest, 0) : '', info: dr.info || [], opts: optsOut, aside: asides.join(' '),
           pieces: pieces, seams: seamRows(), sew: sew, edits: Object.keys(pr.edits || {}).length, tool: S.tool, canUndo: S.undo.length > 0, canRedo: S.redo.length > 0,
           nest: S.nest, sel: S.sel ? S.sel.piece : null, fabric: pr.fabric, fabricFinder: MY.fabricFinder(f), drape: 6 - f.drape, fabricName: f.name,
           suggested: (pat.fabrics || []).indexOf(f.key) >= 0 || pr.pattern === 'custom', weave: look.weave, color: look.color || '#2b3a55', accent: look.accent || '#d8cfb8',

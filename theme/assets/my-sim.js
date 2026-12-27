@@ -314,6 +314,63 @@
   }
 
   MY.bodyMeshes = bodyMeshes;
+  /* Patch pockets in 3D: the outline marked on a piece (pc.marks) becomes a small second layer that rides on the cloth
+     triangles under it, so it moves and folds with the garment. Shared by the fitting room and flat-to-finished.
+     MY.pocketLayers(C) -> [{inst, n, tri: [i, j, k per point], w: [weights], idx, edge: [points round the stitched edge]}] */
+  MY.pocketLayers = function (C) {
+    var out = [];
+    C.inst.forEach(function (inst) {
+      (inst.pc.marks || []).filter(function (m) { return m.pocket; }).forEach(function (m) {
+        (inst.pc.fold ? [1, -1] : [1]).forEach(function (sx) {
+          var x0 = m.pts[0][0], x1 = m.pts[1][0], y0 = m.pts[0][1], yb = Math.max.apply(null, m.pts.map(function (q) { return q[1]; })), t = yb - m.pts[2][1];
+          var nx = 7, ny = 8, L = { inst: inst, n: 0, tri: [], w: [], idx: [], edge: [] }, miss = false, cx = 0;
+          for (var r = 0; r <= ny; r++) for (var c = 0; c <= nx; c++) {
+            var u = c / nx, x = (x0 + (x1 - x0) * u) * sx, y = y0 + (yb - t * Math.abs(2 * u - 1) - y0) * r / ny, hit = null;
+            for (var k = 0; k < inst.tris.length && !hit; k++) {
+              var T3 = inst.tris[k], a = inst.verts[T3[0]], b = inst.verts[T3[1]], d = inst.verts[T3[2]], den = (b.y - d.y) * (a.x - d.x) + (d.x - b.x) * (a.y - d.y);
+              if (Math.abs(den) < 1e-9) continue;
+              var wa = ((b.y - d.y) * (x - d.x) + (d.x - b.x) * (y - d.y)) / den, wb = ((d.y - a.y) * (x - d.x) + (a.x - d.x) * (y - d.y)) / den, wc = 1 - wa - wb;
+              if (wa > -1e-4 && wb > -1e-4 && wc > -1e-4) { var cw = (b.x - a.x) * (d.y - a.y) - (b.y - a.y) * (d.x - a.x) > 0; hit = cw !== !!inst.mirror ? [T3[0], T3[2], T3[1], wa, wc, wb] : [T3[0], T3[1], T3[2], wa, wb, wc]; }
+            }
+            if (!hit) { miss = true; break; }
+            L.tri.push(hit[0], hit[1], hit[2]); L.w.push(hit[3], hit[4], hit[5]); L.n++;
+            for (var q = 0; q < 3; q++) cx += hit[3 + q] * C.init[(inst.base + hit[q]) * 3];
+          }
+          if (miss || (m.only === 'L' && cx < 0)) return;   // the wearer's left is +x
+          var at = function (r, c) { return r * (nx + 1) + c; }, i;
+          for (var r2 = 0; r2 < ny; r2++) for (var c2 = 0; c2 < nx; c2++) L.idx.push(at(r2, c2), at(r2 + 1, c2), at(r2, c2 + 1), at(r2, c2 + 1), at(r2 + 1, c2), at(r2 + 1, c2 + 1));
+          for (i = 0; i <= ny; i++) L.edge.push(at(i, 0)); for (i = 1; i <= nx; i++) L.edge.push(at(ny, i)); for (i = ny - 1; i >= 0; i--) L.edge.push(at(i, nx));
+          out.push(L);
+        });
+      });
+    });
+    return out;
+  };
+  /* where a layer's points are now: P holds the cloth points, lift is how far off the cloth (cm) */
+  MY.layerAt = function (L, P, base, lift, out) {
+    for (var i = 0; i < L.n; i++) {
+      var a = (base + L.tri[i * 3]) * 3, b = (base + L.tri[i * 3 + 1]) * 3, c = (base + L.tri[i * 3 + 2]) * 3, w = L.w;
+      var ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = lift / (Math.hypot(nx, ny, nz) || 1);
+      for (var d = 0; d < 3; d++) out[i * 3 + d] = P[a + d] * w[i * 3] + P[b + d] * w[i * 3 + 1] + P[c + d] * w[i * 3 + 2] + (d ? d === 1 ? ny : nz : nx) * l;
+    }
+    return out;
+  };
+  MY.pocketMeshes = function (T, C, tex) {   // -> [{mesh, line, sync(P, base)}]
+    return MY.pocketLayers(C).map(function (L) {
+      var g = new T.BufferGeometry(), uv = new Float32Array(L.n * 2), b2 = L.inst.base * 2;
+      for (var i = 0; i < L.n; i++) for (var d = 0; d < 2; d++) for (var q = 0; q < 3; q++) uv[i * 2 + d] += C.uv[b2 + L.tri[i * 3 + q] * 2 + d] * L.w[i * 3 + q];
+      g.setAttribute('position', new T.BufferAttribute(new Float32Array(L.n * 3), 3)); g.setAttribute('uv', new T.BufferAttribute(uv, 2)); g.setIndex(L.idx);
+      var mesh = new T.Mesh(g, new T.MeshStandardMaterial({ map: tex, side: T.DoubleSide, roughness: 0.9, color: 0xe9e4da })); mesh.frustumCulled = false;
+      var lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(L.edge.length * 3), 3));
+      var line = new T.Line(lg, new T.LineBasicMaterial({ color: 0xd8b878 })); line.frustumCulled = false; mesh.add(line);
+      var tmp = new Float32Array(L.n * 3);
+      return { mesh: mesh, layer: L, sync: function (P, base) {
+        var a = g.attributes.position, l = lg.attributes.position; MY.layerAt(L, P, base, 0.35, a.array); a.needsUpdate = true; g.computeVertexNormals();
+        MY.layerAt(L, P, base, 0.5, tmp); L.edge.forEach(function (e, k) { for (var d = 0; d < 3; d++) l.array[k * 3 + d] = tmp[e * 3 + d]; }); l.needsUpdate = true;
+      } };
+    });
+  };
   MY.buildCloth = function (dr, B, fabric, target) {   // target: about how many points (2300 unless a small screen asks for fewer)
     var pieces = dr.pieces.filter(function (pc) { return pc.in3d !== false && pc.place && pc.place.type !== 'off'; });
     var fulls = pieces.map(function (pc) { return MY.unfold(pc); });
@@ -613,7 +670,7 @@
     rugRing.rotation.x = -Math.PI / 2; rugRing.position.y = 0.1; scene.add(rugRing);
 
     var st = { yaw: 0.35, pitch: 0.08, dist: 300, target: new T.Vector3(0, 110, 0), spin: false, ease: false, wind: false, body: true };
-    var body = null, bodyGrp = null, cloth = null, clothGrp = null, seamGrp = null, hook = null, meshes = [], seamLines = [], buttons = [];
+    var body = null, bodyGrp = null, cloth = null, clothGrp = null, seamGrp = null, hook = null, meshes = [], pockets = [], seamLines = [], buttons = [];
     var stepIdx = -1, seamStep = {}, draft = null, anim = null, sleepy = 0, dirty = true, raf = 0, alive = true, lastEase = 0;
 
     function size() {
@@ -648,7 +705,7 @@
 
     function clear() {
       [bodyGrp, clothGrp, seamGrp, hook].forEach(function (g) { if (g) { scene.remove(g); g.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); } });
-      bodyGrp = clothGrp = seamGrp = hook = null; meshes = []; seamLines = []; buttons = [];
+      bodyGrp = clothGrp = seamGrp = hook = null; meshes = []; pockets = []; seamLines = []; buttons = [];
     }
 
     function buildMeshes(look, fabric) {
@@ -669,6 +726,7 @@
         var m = new T.MeshStandardMaterial({ map: tex, side: T.DoubleSide, roughness: rough, metalness: 0, vertexColors: true });
         var mesh = new T.Mesh(g, m); clothGrp.add(mesh); meshes.push({ mesh: mesh, inst: inst });
       });
+      pockets = MY.pocketMeshes(T, cloth, tex); pockets.forEach(function (k) { clothGrp.add(k.mesh); });
       seamGrp = new T.Group(); scene.add(seamGrp);
       var brassMat = new T.MeshStandardMaterial({ color: 0xd8b878, roughness: 0.3, metalness: 0.8 });
       cloth.seams.forEach(function (sm) {
@@ -696,6 +754,7 @@
         var a = m.mesh.geometry.attributes.position, arr = a.array, base = m.inst.base * 3;
         arr.set(P.subarray(base, base + m.inst.n * 3)); a.needsUpdate = true; m.mesh.geometry.computeVertexNormals();
       });
+      pockets.forEach(function (k) { k.sync(P, k.layer.inst.base); });
       seamLines.forEach(function (s) {
         var on = s.seam.state !== 'off' && s.seam.progress > 0.02 && !s.seam.closure;
         s.line.visible = on; if (!on) return;

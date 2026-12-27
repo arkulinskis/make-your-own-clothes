@@ -44,8 +44,9 @@
     try { dr = MY.draftProject(pr); } catch (e) { dr = null; }
     var sa = d.sa != null ? d.sa : (dr ? dr.pat.sa : 1.5), buy = null;
     try { buy = dr ? MY.buyLength(MY.layout(dr, 150, 'auto', sa, fab.nap), fab) : null; } catch (e) { buy = null; }
-    var opts = ((pat && pat.opts) || []).map(function (o) {
-      var v = d.opts && d.opts[o.key] != null ? d.opts[o.key] : o.def;
+    var now = pat ? MY.settleOpts(pat, d.opts).o : {};
+    var opts = ((pat && pat.opts) || []).filter(function (o) { return MY.optShown(pat, o, now); }).map(function (o) {
+      var v = now[o.key];
       var lab = o.type === 'choice' ? (o.values.filter(function (x) { return String(x[0]) === String(v); })[0] || [v, v])[1] : (o.unit === 'cm' ? MY.len(+v) : v);
       return o.label + ': ' + lab;
     });

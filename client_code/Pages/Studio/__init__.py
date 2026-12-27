@@ -249,6 +249,8 @@ class Studio(StudioTemplate):
             self.figure_chips.items = [{"key": "straight", "label": "Straight figure", "on": d["figure"] == "straight", "group": "figure"},
                                        {"key": "curvy", "label": "Curved figure", "on": d["figure"] == "curvy", "group": "figure"}]
             self.opt_panel.items = d["opts"]
+            self.aside_label.text = d["aside"]
+            self.aside_part.visible = bool(d["aside"])
             self.sa_label.text = "Seam allowance: " + d["saShown"]
             self.sa_chips.items = [{"key": k, "label": label, "on": str(d["sa"]) == k or float(d["sa"]) == float(k), "group": "sa"} for k, label in SA]
             self.nest_check.visible = not custom

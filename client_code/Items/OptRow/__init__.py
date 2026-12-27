@@ -7,13 +7,16 @@ from ... import state
 
 class OptRow(OptRowTemplate):
     """One fit option of a pattern: a row of chips (choice) or a slider (range).
-    item = {key, label, type, values, min, max, step, unit, value, shown}. Raises "x-opt" (key, value, quiet)."""
+    item = {key, label, type, values, min, max, step, unit, value, shown, why (which choice isn't offered
+    with this design, and the reason)}. Raises "x-opt" (key, value, quiet)."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
         it = self.item
         self.label.text = it["label"] + (": " if it["type"] != "choice" else "")
         self.shown.text = it.get("shown") or ""
+        self.why.text = it.get("why") or ""
+        self.why_part.visible = bool(it.get("why"))
         is_choice = it["type"] == "choice"
         self.chips.visible = is_choice
         self.range.visible = not is_choice

@@ -283,6 +283,7 @@
         var mesh = new T.Mesh(g, mat); mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = !ctx.small; mesh.userData.pid = q.inst.pc.id; root.add(mesh); ctx.pickables.push(mesh);
         return { mesh: mesh, q: q };
       });
+      var pockets = MY.pocketMeshes(T, C, tex); pockets.forEach(function (k) { k.q = plan.insts.filter(function (q) { return q.inst === k.layer.inst; })[0]; root.add(k.mesh); });
 
       /* basting stitches: the same thread colour on both edges of a seam */
       var threads = [];
@@ -317,6 +318,7 @@
           m.mesh.geometry.boundingSphere = null;
           var on = !st.sel || m.q.inst.pc.id === st.sel; m.mesh.material.color.setScalar(on ? 1 : 0.62); m.mesh.material.emissive.setHex(st.sel && on ? 0x3a2212 : 0x000000);
         });
+        pockets.forEach(function (k) { k.sync(P, k.q.base); k.mesh.material.color.setHex(!st.sel || k.q.inst.pc.id === st.sel ? 0xe9e4da : 0x8f8b84); });
         threads.forEach(function (th, i) {
           va.fromArray(P, th.a * 3); vb.fromArray(P, th.b * 3); dummy.position.copy(va).add(vb).multiplyScalar(0.5); dummy.lookAt(vb);
           var mine = !st.sel || facts.some(function (f) { return f.id === st.sel && f.joins.some(function (j) { return j.seam === th.seam.id; }); }), k = st.sel ? (mine ? 1.5 : 0.001) : 1;

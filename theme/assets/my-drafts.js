@@ -186,6 +186,27 @@
     }
   }
 
+  /* ------------------------------------------------------------------ design details shared by several patterns */
+  /* a patch pocket: the piece to cut (3 cm turned in at the top) and the outline that marks its place on the garment */
+  function patch(id, name, w, h, o) {
+    o = o || {};
+    var b = new B(id, name, { cut: o.cut || 1, in3d: false, note: o.note || 'Turn the top down twice and stitch, press the other edges in, then topstitch it on the marked outline.' }), t = o.point || 0;
+    b.at(0, 0).line(w, 0, 'top', { sa: 3 }).line(w, h - t, 'side', { sa: 1 });
+    if (t) b.line(w / 2, h, 'bottom', { sa: 1 }).line(0, h - t, 'bottom', { sa: 1 }); else b.line(0, h, 'bottom', { sa: 1 });
+    var pc = b.close('side', { sa: 1 }); b.grain(w / 2, 2, w / 2, h - 2);
+    return pc;
+  }
+  function patchMark(x, y, w, h, t, label, only) {   // only: 'L' when the pocket is on one side of the wearer
+    return { type: 'poly', pocket: true, only: only || null, label: label || 'pocket', pts: t ? [[x, y], [x + w, y], [x + w, y + h - t], [x + w / 2, y + h], [x, y + h - t]] : [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] };
+  }
+  function mark(pc, m) { pc.marks = (pc.marks || []).concat([m]); }
+  /* a chest pocket sits clear of the armhole, its top edge about level with the front of the armhole's deepest curve */
+  function chestSpot(m, t, x0min) {
+    var w = MY.clamp(m.chest / 8.6, 9.5, 14), x1 = t.AFf.x - 0.6, x0 = Math.max(x0min, x1 - w);
+    w = Math.min(w, x1 - x0); return { x: x0, y: t.yc - 5, w: w, h: w * 1.12, t: 1.6 };
+  }
+  function pocketStep(text) { return { id: 'pocket', title: 'Make and sew on the pockets', seams: [], text: text || 'Turn the top edge down 1 cm and then 2 cm and stitch it. Press the other edges in 1 cm. Pin each pocket on its marked outline and topstitch round three sides, 2 mm from the edge.', tip: 'Finish both top corners with a small triangle or a few back stitches: that is where pockets tear.' }; }
+
   /* ------------------------------------------------------------------ the patterns */
   var REF_FS = 'https://freesewing.eu/designs', REF_SEAMLY = 'https://github.com/FashionFreedom/Seamly2D',
     REF_VINCENT = 'https://archive.org/details/cutterspractical00vinc/';
@@ -201,42 +222,56 @@
     opts: [
       { key: 'fit', label: 'Fit', type: 'choice', values: [['slim', 'Slim'], ['regular', 'Regular'], ['relaxed', 'Relaxed']], def: 'regular' },
       { key: 'length', label: 'Length below the waist', type: 'range', min: -4, max: 34, step: 1, def: 18, unit: 'cm' },
-      { key: 'sleeve', label: 'Sleeve', type: 'choice', values: [['short', 'Short'], ['elbow', 'Elbow'], ['long', 'Long']], def: 'short' },
-      { key: 'neck', label: 'Neckline', type: 'choice', values: [['crew', 'Crew'], ['scoop', 'Scoop']], def: 'crew' }],
+      { key: 'sleeve', label: 'Sleeve', type: 'choice', values: [['short', 'Short'], ['elbow', 'Elbow'], ['three', 'Three-quarter'], ['long', 'Long']], def: 'short' },
+      { key: 'neck', label: 'Neckline', type: 'choice', values: [['crew', 'Crew'], ['scoop', 'Scoop'], ['v', 'V neck']], def: 'crew' },
+      { key: 'pocket', label: 'Pocket', type: 'choice', values: [['none', 'None'], ['chest', 'Chest pocket']], def: 'none' },
+      { key: 'hem', label: 'Hem', type: 'choice', values: [['straight', 'Straight'], ['curved', 'Curved']], def: 'straight' }],
+    rules: [{ key: 'hem', value: 'curved', if: function (o) { return o.length < 6; }, why: 'A curved hem needs at least 6 cm below the waist: shorter than that, the sides would end above it.' }],
     refs: [['FreeSewing: Teagan T-shirt and Aaron A-shirt (MIT)', REF_FS], ['Seamly2D: draft your own blocks (GPLv3)', REF_SEAMLY]],
     draft: function (m, o, fig) {
       var ease = { slim: 4, regular: 10, relaxed: 18 }[o.fit] || 10;
       var t = torso(m, { ease: ease, neckDrop: o.neck === 'scoop' ? 4 : 0, neckWiden: o.neck === 'scoop' ? 1.5 : 0, shoulderEase: 0, dart: false }, fig);
       var yhem = t.yw + o.length, xs = Math.max(t.qb, (m.hip + 4) / 4 + 0.5, t.qf);
       var f = new B('front', 'Front', { fold: true, half: 'L', support: true, place: { type: 'torso', theta: 0, y0: 'hps', v0: 0 } });
-      frontTop(f, t);
-      f.line(xs, yhem, 'side').line(0, yhem, 'hem', { sa: 2.5 });
+      var vee = o.neck === 'v', up = o.hem === 'curved' ? 4 : 0, hemSa = up ? 1.2 : 2.5;
+      function teeHem(b) { if (up) b.curve(xs - 4, yhem - 0.6, xs * 0.5, yhem, 0, yhem, 'hem', { sa: hemSa }); else b.line(0, yhem, 'hem', { sa: hemSa }); }
+      if (vee) {
+        var vd = t.yc - 5;
+        f.at(0, vd).curve(t.fnw * 0.42, vd * 0.52, t.fnw - 0.6, t.fnd * 0.55, t.HPSf.x, t.HPSf.y, 'neck');
+        f.line(t.SPf.x, t.SPf.y, 'shoulder').curve(t.SPf.x - 0.4, t.SPf.y + 2.5, t.AFf.x, t.AFf.y - 2.5, t.AFf.x, t.AFf.y, 'armhole');
+        f.curve(t.AFf.x, t.AFf.y + (t.UAf.y - t.AFf.y) * 0.55, t.UAf.x - (t.UAf.x - t.AFf.x) * 0.65, t.UAf.y, t.UAf.x, t.UAf.y, 'armhole');
+      } else frontTop(f, t);
+      f.line(xs, yhem - up, 'side'); teeHem(f);
       var front = f.close('cf', { fold: true }); f.grain(xs * 0.45, t.fnd + 6, xs * 0.45, yhem - 6);
       var bk = new B('back', 'Back', { fold: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 } });
       backTop(bk, t);
-      bk.line(xs, yhem, 'side').line(0, yhem, 'hem', { sa: 2.5 });
+      bk.line(xs, yhem - up, 'side'); teeHem(bk);
       var back = bk.close('cb', { fold: true }); bk.grain(xs * 0.45, 8, xs * 0.45, yhem - 6);
       var AH = { f: MY.edgeLen(front, 'armhole'), b: MY.edgeLen(back, 'armhole') };
-      var sl = { short: 20, elbow: 34, long: m.armLen + 1 }[o.sleeve] || 20;
+      var sl = { short: 20, elbow: 34, three: m.armLen * 0.77, long: m.armLen + 1 }[o.sleeve] || 20;
       var Wb = m.bicep + ease * 0.55 + 3;
-      var hemW = o.sleeve === 'long' ? m.wrist + 7 : o.sleeve === 'elbow' ? Wb - 5 : Wb - 3;
+      var hemW = o.sleeve === 'long' ? m.wrist + 7 : o.sleeve === 'three' ? (Wb + m.wrist * 2 + 14) / 3 : o.sleeve === 'elbow' ? Wb - 5 : Wb - 3;
       var sv = sleeve('sleeve', AH, m, { bicepEase: ease * 0.55 + 3, capEase: 0.6, length: sl, hem: hemW, hemSa: 2.5 });
       var nl = (MY.edgeLen(front, 'neck') + MY.edgeLen(back, 'neck')) * 2;
-      var nb = new B('band', 'Neckband (rib)', { in3d: false, note: 'Cut across the stretch. 85% of the neckline, so it hugs the neck.' });
-      nb.at(0, 0).line(nl * 0.85, 0, 'long').line(nl * 0.85, 5, 'end').line(0, 5, 'long'); var band = nb.close('end'); nb.grain(4, 2.5, nl * 0.85 - 4, 2.5);
-      return { pieces: [front, back, sv, band],
-        seams: [{ id: 'shoulder', label: 'Shoulder seams', a: 'front.shoulder', b: 'back.shoulder' },
+      var pull = vee ? 0.92 : 0.85, pct = Math.round(pull * 100) + '%';
+      var nb = new B('band', 'Neckband (rib)', { in3d: false, note: 'Cut across the stretch. ' + pct + ' of the neckline, so it hugs the neck.' + (vee ? ' The ends lap over each other at the point of the V.' : '') });
+      nb.at(0, 0).line(nl * pull, 0, 'long').line(nl * pull, 5, 'end').line(0, 5, 'long'); var band = nb.close('end'); nb.grain(4, 2.5, nl * pull - 4, 2.5);
+      var pieces = [front, back, sv, band];
+      if (o.pocket === 'chest') { var cs = chestSpot(m, t, 2.5); mark(front, patchMark(cs.x, cs.y, cs.w, cs.h, cs.t, 'pocket, left', 'L')); pieces.push(patch('pocket', 'Chest pocket', cs.w, cs.h, { point: cs.t })); }
+      var seams = [{ id: 'shoulder', label: 'Shoulder seams', a: 'front.shoulder', b: 'back.shoulder' },
           { id: 'capF', label: 'Sleeve cap to front armhole', a: 'sleeve.capF', b: 'front.armhole', ease: 0.3 },
           { id: 'capB', label: 'Sleeve cap to back armhole', a: 'sleeve.capB', b: 'back.armhole', ease: 0.3 },
           { id: 'side', label: 'Side seams', a: 'front.side', b: 'back.side' },
-          { id: 'underarm', label: 'Sleeve underarm seams', a: 'sleeve.underarmF', b: 'sleeve.underarmB', mode: 'self' }],
-        steps: [
+          { id: 'underarm', label: 'Sleeve underarm seams', a: 'sleeve.underarmF', b: 'sleeve.underarmB', mode: 'self' }];
+      var steps = [
           { id: 'shoulders', title: 'Join the shoulders', seams: ['shoulder'], text: 'Place the front on the back, right sides together, and sew both shoulder seams. Press the allowances towards the back.', tip: 'Stabilise the shoulders with a strip of clear elastic or twill tape in the seam, so they never stretch out.' },
-          { id: 'neckband', title: 'Add the neckband', seams: [], text: 'Sew the band into a loop, fold it in half lengthwise (wrong sides together). Quarter-mark the band and the neckline, pin at the marks and sew, stretching the band (not the neckline) to fit.', tip: 'The band is shorter than the neckline on purpose: that is what makes it lie flat.' },
+          { id: 'neckband', title: 'Add the neckband', seams: [], text: vee ? 'Fold the band in half lengthwise. Starting 1 cm before the point of the V, sew it round the neckline, stretching it a little across the back neck only. Snip the front into the point, lap one end over the other, tuck both under and stitch the last few centimetres.' : 'Sew the band into a loop, fold it in half lengthwise (wrong sides together). Quarter-mark the band and the neckline, pin at the marks and sew, stretching the band (not the neckline) to fit.', tip: vee ? 'Stay-stitch 2 cm on both sides of the point first, so it can\'t tear when you snip.' : 'The band is shorter than the neckline on purpose: that is what makes it lie flat.' },
           { id: 'sleeves', title: 'Set the sleeves in flat', seams: ['capF', 'capB'], text: 'With the side seams still open, match the top of each sleeve cap to the shoulder seam and the underarm points to the armhole ends. Sew the cap into the armhole.', tip: 'Sew with the sleeve on the bottom: the feed dogs ease the little bit of extra cap for you.' },
           { id: 'sides', title: 'Sew the sides and sleeves in one seam', seams: ['side', 'underarm'], text: 'Fold right sides together and sew from the sleeve hem, through the underarm, down to the body hem in one go.' },
-          { id: 'hems', title: 'Hem the sleeves and body', seams: [], text: 'Turn up the hem allowance, press, and stitch with a twin needle or a long narrow zigzag so the hem can still stretch.' }],
-        info: [['Chest ease', ease + ' cm'], ['Sleeve cap', MY.round(sv.info.capHeight) + ' cm high, cap ' + MY.round(sv.info.capLen) + ' cm for a ' + MY.round(AH.f + AH.b) + ' cm armhole'], ['Neckband', MY.round(nl * 0.85) + ' cm (85% of ' + MY.round(nl) + ' cm)']] };
+          { id: 'hems', title: 'Hem the sleeves and body', seams: [], text: (up ? 'Ease-stitch the curved part 5 mm from the edge and pull it up a little, so the 1.2 cm hem lies flat. ' : '') + 'Turn up the hem allowance, press, and stitch with a twin needle or a long narrow zigzag so the hem can still stretch.' }];
+      if (o.pocket === 'chest') steps.unshift(pocketStep('Turn the top edge of the pocket down 1 cm and then 2 cm and stitch it. Press the other edges in 1 cm. Pin it on the marked outline, on the wearer\'s left, and topstitch round it with a narrow zigzag so the knit can still give.'));
+      return { pieces: pieces, seams: seams, steps: steps,
+        info: [['Chest ease', ease + ' cm'], ['Sleeve cap', MY.round(sv.info.capHeight) + ' cm high, cap ' + MY.round(sv.info.capLen) + ' cm for a ' + MY.round(AH.f + AH.b) + ' cm armhole'], ['Neckband', MY.round(nl * pull) + ' cm (' + pct + ' of ' + MY.round(nl) + ' cm)']] };
     } });
 
   /* ================================================================== Waistcoat */
@@ -309,7 +344,8 @@
     notions: ['Invisible zip, 20 cm', 'Interfacing for the waistband', '1 button or a hook and bar', 'Thread'],
     opts: [
       { key: 'length', label: 'Length', type: 'range', min: 38, max: 80, step: 1, def: 56, unit: 'cm' },
-      { key: 'flare', label: 'Flare at the hem (each side)', type: 'range', min: 0, max: 16, step: 0.5, def: 7, unit: 'cm' }],
+      { key: 'flare', label: 'Flare at the hem (each side)', type: 'range', min: 0, max: 16, step: 0.5, def: 7, unit: 'cm' },
+      { key: 'pocket', label: 'Pockets', type: 'choice', values: [['none', 'None'], ['patch', 'Patch pockets']], def: 'none' }],
     refs: [['FreeSewing: Sarah skirt block and Penelope pencil skirt (MIT)', REF_FS], ['Seamly2D (GPLv3)', REF_SEAMLY]],
     draft: function (m, o, fig) {
       var W = m.waist + 1.5, H = m.hip + 4, hd = fig === 'curvy' ? 20 : 19, L = o.length;
@@ -338,13 +374,15 @@
       var darts = front.dart > 0;
       var seams = [{ id: 'side', label: 'Side seams', a: 'front.side', b: 'back.side' }, { id: 'cb', label: 'Centre back (zip)', a: 'back.cb', b: 'back.cb', mode: 'cross' }];
       if (darts) seams.unshift({ id: 'dartsF', label: 'Front darts', a: 'front.dart1', b: 'front.dart2', mode: 'self' }, { id: 'dartsB', label: 'Back darts', a: 'back.dart1', b: 'back.dart2', mode: 'self' });
-      return { pieces: [front, back, band], seams: seams,
-        steps: [
+      var pieces = [front, back, band];
+      if (o.pocket === 'patch') { var pw = MY.clamp(m.hip / 7.2, 12, 17), pq = H / 4 + 0.5; mark(front, patchMark(pq * 0.62 - pw / 2, hd * 0.55, pw, pw * 1.08, 0)); pieces.push(patch('pocket', 'Patch pocket', pw, pw * 1.08, { cut: 2 })); }
+      return { pieces: pieces, seams: seams,
+        steps: (o.pocket === 'patch' ? [pocketStep()] : []).concat([
           { id: 'darts', title: darts ? 'Sew the darts' : 'Stay-stitch the waist', seams: darts ? ['dartsF', 'dartsB'] : [], text: darts ? 'Sew each dart from the waist to its point. Press front darts towards the centre and back darts towards the centre back.' : 'Stitch 1 cm from the waist edge of each piece so the curve can\'t stretch.' },
           { id: 'zip', title: 'Insert the zip and close the centre back', seams: ['cb'], text: 'Finish the centre back edges. Sew the invisible zip to the top of the centre back, then sew the rest of the seam below it.', tip: 'Use an invisible-zip foot and sew as close to the teeth as it allows.' },
           { id: 'sides', title: 'Sew the side seams', seams: ['side'], text: 'Front to back, right sides together. Press open and finish the edges.' },
           { id: 'band', title: 'Attach the waistband', seams: [], text: 'Interface half of the band. Sew it to the waist, right sides together, fold over, and stitch in the ditch from the outside to catch the inside.' },
-          { id: 'hem', title: 'Hem', seams: [], text: 'Let it hang overnight (bias areas drop), level the hem, then turn up and blind-stitch by hand or machine.' }],
+          { id: 'hem', title: 'Hem', seams: [], text: 'Let it hang overnight (bias areas drop), level the hem, then turn up and blind-stitch by hand or machine.' }]),
         info: [['Waist (finished)', MY.round(W) + ' cm'], ['Hip ease', '4 cm'], ['Darts', darts ? MY.round(front.dart) + ' cm wide' : 'none needed: shaped at the side seam']] };
     } });
 
@@ -395,7 +433,10 @@
     opts: [
       { key: 'length', label: 'Length', type: 'choice', values: [['full', 'Full'], ['cropped', 'Cropped'], ['shorts', 'Shorts']], def: 'full' },
       { key: 'fit', label: 'Fit', type: 'choice', values: [['regular', 'Regular'], ['relaxed', 'Relaxed']], def: 'relaxed' },
-      { key: 'leg', label: 'Leg', type: 'choice', values: [['straight', 'Straight'], ['tapered', 'Tapered']], def: 'straight' }],
+      { key: 'leg', label: 'Leg', type: 'choice', values: [['straight', 'Straight'], ['tapered', 'Tapered']], def: 'straight' },
+      { key: 'hem', label: 'Hem', type: 'choice', values: [['plain', 'Plain'], ['cuffs', 'Turn-ups']], def: 'plain' },
+      { key: 'pocket', label: 'Back pockets', type: 'choice', values: [['none', 'None'], ['patch', 'Patch pockets']], def: 'none' }],
+    rules: [{ key: 'hem', value: 'cuffs', if: function (o) { return o.leg === 'tapered'; }, why: 'Turn-ups fold back over the leg, so the leg has to be straight there: they don\'t lie flat on a tapered one.' }],
     refs: [['FreeSewing: Titan trouser block and Paco pants (MIT)', REF_FS], ['Seamly2D (GPLv3)', REF_SEAMLY]],
     draft: function (m, o) {
       var e = o.fit === 'relaxed' ? 10 : 6, Hi = m.hip;
@@ -403,7 +444,9 @@
       var cY = m.rise + 1.5, hipY = m.rise * 0.62, kneeY = cY + Math.min(inseam, (m.inseam - 2) / 2 - 4), hemY = cY + inseam;
       var tap = o.leg === 'tapered' ? -2.5 : 0;
       var kh = m.thigh * 0.2 + e / 8 + 1, hh = Math.max(m.thigh * 0.17 + e / 8 + tap, 8);
-      if (o.length === 'shorts') { kneeY = (cY + hemY) / 2; kh = m.thigh * 0.27 + e / 8; hh = kh + 1; }
+      if (o.length === 'shorts') { kneeY = cY + inseam * (Hi + e > 120 ? 0.72 : 0.5); kh = m.thigh * 0.27 + e / 8; hh = kh + 1; }
+      var cuffs = o.hem === 'cuffs', hemSa = cuffs ? 11 : 3;
+      if (cuffs) hh = kh;   // the turned-up part folds back over the leg: both have to be the same width
       var qf = (Hi + e) / 4 - 1, exF = Hi / 16 + 0.5, cfX = -qf / 2 + 0.5, sxF = qf / 2 + 0.5;
       var gather = (m.waist + 6) / ((Hi + e) + 2);
       var f = new B('front', 'Front leg', { pair: true, half: 'L', support: true, place: { type: 'leg', theta: 0, y0: 'waist', v0: 0 } });
@@ -412,7 +455,7 @@
       f.line(sxF, hipY, 'side');
       f.curve(sxF, hipY + (kneeY - hipY) * 0.4, kh + 0.5, kneeY - (kneeY - hipY) * 0.45, kh, kneeY, 'side');
       f.line(hh, hemY, 'side');
-      f.line(-hh, hemY, 'hem', { sa: 3 });
+      f.line(-hh, hemY, 'hem', { sa: hemSa });
       f.line(-kh, kneeY, 'inseam');
       f.curve(-kh, kneeY - (kneeY - cY) * 0.45, cfX - exF + 1.2, cY + Math.min(4, (kneeY - cY) * 0.3), cfX - exF, cY, 'inseam');
       f.curve(cfX - exF * 0.45, cY, cfX, cY - exF * 0.8, cfX, hipY, 'crotch');
@@ -425,7 +468,7 @@
         bk.line(sxB, hipY, 'side');
         bk.curve(sxB, hipY + (kneeY - hipY) * 0.4, -khB - 0.5, kneeY - (kneeY - hipY) * 0.45, -khB, kneeY, 'side');
         bk.line(-hhB, hemY, 'side');
-        bk.line(hhB, hemY, 'hem', { sa: 3 });
+        bk.line(hhB, hemY, 'hem', { sa: hemSa });
         bk.line(khB, kneeY, 'inseam');
         bk.curve(khB, kneeY - (kneeY - cYB) * 0.45, cbX + exB - 1.5, cYB + Math.min(4, (kneeY - cYB) * 0.3), cbX + exB, cYB, 'inseam');
         bk.curve(cbX + exB * 0.5, cYB - 0.3, cbX, cYB - exB * 0.6, cbX, hipY, 'crotch');
@@ -433,19 +476,23 @@
         return pc;
       }
       var cYB = cY + 0.7, back = backLeg(cYB), want = MY.edgeLen(front, 'inseam') - 0.5;
-      for (var bi = 0; bi < 4; bi++) { cYB = MY.clamp(cYB + MY.edgeLen(back, 'inseam') - want, cY - 1, Math.min(cY + 7.5, kneeY - 4)); back = backLeg(cYB); }
-      return { pieces: [front, back],
+      for (var bi = 0; bi < 4; bi++) { cYB = MY.clamp(cYB + MY.edgeLen(back, 'inseam') - want, cY - 1, Math.min(cY + 7.5, kneeY - 1.5)); back = backLeg(cYB); }
+      var pieces = [front, back];
+      if (cuffs) [[front, hh], [back, hhB]].forEach(function (q) { mark(q[0], { type: 'line', x1: -q[1], y1: hemY - 4, x2: q[1], y2: hemY - 4, label: 'top of the turn-up' }); });
+      if (o.pocket === 'patch') { var pw = MY.clamp(Hi / 7.4, 12, 16), py = Math.max(4.5, hipY * 0.4); mark(back, patchMark((cbX + sxB) / 2 - pw / 2 - 0.5, py, pw, pw * 1.1, 2)); pieces.push(patch('pocket', 'Back pocket', pw, pw * 1.1, { cut: 2, point: 2 })); }
+      return { pieces: pieces,
         seams: [{ id: 'inseam', label: 'Inside leg seams', a: 'front.inseam', b: 'back.inseam', ease: 0.5 },
           { id: 'side', label: 'Outside leg seams', a: 'front.side', b: 'back.side' },
           { id: 'cf', label: 'Front crotch', a: 'front.crotch', b: 'front.crotch', mode: 'cross' },
           { id: 'cb', label: 'Back crotch', a: 'back.crotch', b: 'back.crotch', mode: 'cross' }],
-        steps: [
+        steps: (o.pocket === 'patch' ? [pocketStep('Turn the top edge down 1 cm and then 2 cm and stitch it. Press the other edges in 1 cm. Pin each pocket on its marked outline on the back legs, while they are still flat, and topstitch round it.')] : []).concat([
           { id: 'buttonholes', title: 'Make the drawstring openings', seams: [], text: 'On the front legs, make a small buttonhole 1.5 cm either side of the centre front, 2 cm below the waist edge, through a scrap of interfacing.' },
           { id: 'sides', title: 'Sew the outside leg seams', seams: ['side'], text: 'Each front to its back along the outside leg. Press open, finish.' },
           { id: 'inseams', title: 'Sew the inside leg seams', seams: ['inseam'], text: 'Fold each leg into a tube and sew the inside leg, stretching the back slightly to match the front at the knee.' },
           { id: 'crotch', title: 'Sew the crotch seam in one go', seams: ['cf', 'cb'], text: 'Turn one leg right side out and slide it inside the other, so they are right sides together. Match the inside leg seams and sew the whole crotch curve, front waist to back waist. Sew it again 3 mm inside for strength.', tip: 'Clip the curve between the two lines of stitching so it can spread.' },
           { id: 'casing', title: 'Fold the casing and thread the elastic', seams: [], text: 'Turn the 4 cm waist allowance in and stitch, leaving a gap at the back. Thread the elastic, then the cord out through the buttonholes. Close the gap.' },
-          { id: 'hem', title: 'Hem the legs', seams: [], text: 'Try them on, turn up the hems to your length and stitch.' }],
+          cuffs ? { id: 'hem', title: 'Hem the legs and fold the turn-ups', seams: [], text: 'Turn 1 cm in and stitch it. Turn 5 cm to the inside at the hem line and catch it by hand. Then fold the bottom 4 cm up to the outside, to the marked line, press, and hold it with a few stitches at both leg seams.', tip: 'Try the length on with the shoes you will wear before you press the fold.' } :
+          { id: 'hem', title: 'Hem the legs', seams: [], text: 'Try them on, turn up the hems to your length and stitch.' }]),
         info: [['Crotch depth', MY.round(cY) + ' cm (body rise + 1.5 cm)'], ['Front crotch extension', MY.round(exF) + ' cm (hip ÷ 16)'], ['Back crotch extension', MY.round(exB) + ' cm (hip ÷ 8)'], ['Hip ease', e + ' cm']] };
     } });
 
@@ -457,11 +504,15 @@
     opts: [
       { key: 'shape', label: 'Side shape', type: 'choice', values: [['straight', 'Straight'], ['shaped', 'Shaped']], def: 'shaped' },
       { key: 'length', label: 'Length below the waist', type: 'range', min: 35, max: 85, step: 1, def: 55, unit: 'cm' },
-      { key: 'neck', label: 'Neckline', type: 'choice', values: [['jewel', 'Jewel'], ['scoop', 'Scoop'], ['boat', 'Boat']], def: 'jewel' }],
+      { key: 'neck', label: 'Neckline', type: 'choice', values: [['jewel', 'Jewel'], ['scoop', 'Scoop'], ['boat', 'Boat']], def: 'jewel' },
+      { key: 'sleeve', label: 'Sleeve', type: 'choice', values: [['none', 'Sleeveless'], ['short', 'Short'], ['elbow', 'Elbow'], ['long', 'Long']], def: 'none' },
+      { key: 'pocket', label: 'Pockets', type: 'choice', values: [['none', 'None'], ['patch', 'Patch pockets']], def: 'none' }],
+    rules: [{ key: 'neck', value: 'boat', if: function (o) { return o.sleeve !== 'none'; }, why: 'A boat neck leaves a very short shoulder. With the weight of a sleeve on it, it slides off: choose the jewel or the scoop neckline.' }],
     refs: [['FreeSewing: Bella and Breanna body blocks (MIT)', REF_FS], ['Seamly2D (GPLv3)', REF_SEAMLY]],
     draft: function (m, o, fig) {
       var nd = { jewel: 0, scoop: 5, boat: -2 }[o.neck] || 0, nwid = { jewel: 0, scoop: 1.5, boat: 4 }[o.neck] || 0;
-      var t = torso(m, { ease: 8, lowerArm: -1, shoulderEase: 0.4, neckDrop: nd, neckWiden: nwid }, fig);
+      var arms = o.sleeve && o.sleeve !== 'none', bustEase = arms ? 10 : 8;   // a sleeve needs a slightly deeper armhole and 2 cm more round the bust to move in
+      var t = torso(m, { ease: bustEase, lowerArm: arms ? 0.5 : -1, shoulderEase: 0.4, neckDrop: nd, neckWiden: nwid }, fig);
       var shaped = o.shape === 'shaped', yhem = t.yw + o.length;
       function sideRest(b, q, sh, isFront) {
         var hq = (m.hip + 5) / 4 + (isFront ? 0.5 : -0.5), wq = shaped ? (m.waist + 8) / 4 + (isFront ? 0.5 : -0.5) : Math.max(hq - 1, q);
@@ -477,29 +528,39 @@
       var hqF = sideRest(f, t.qf, sh, true);
       var front = f.close('cf', { fold: true }); f.grain(hqF * 0.5, t.yc + 8, hqF * 0.5, yhem - 8);
       var bk = new B('back', 'Back', { pair: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 } });
-      backTop(bk, t, t.HPSb.x + nwid * 0.6);
+      backTop(bk, t);   // the neck is widened once, in the block, so both shoulders stay the same length
       var hqB = (m.hip + 5) / 4 - 0.5, wqB = shaped ? (m.waist + 8) / 4 - 0.5 : Math.max(hqB - 1, t.qb);
       bk.line(wqB, t.yw, 'side').curve(wqB, t.yw + 7, hqB, t.yh - 8, hqB, t.yh, 'side').line(hqB + 2, yhem, 'side');
       bk.line(0, yhem, 'hem', { sa: 3 });
       var back = bk.close('cb'); bk.grain(hqB * 0.5, 10, hqB * 0.5, yhem - 8);
       trueUp(front, t.bd ? 'side+side2' : 'side', back, 'side');
-      var bl = (MY.edgeLen(front, 'neck') + MY.edgeLen(back, 'neck') + MY.edgeLen(front, 'armhole') + MY.edgeLen(back, 'armhole')) * 2 + 20;
+      var bl = (MY.edgeLen(front, 'neck') + MY.edgeLen(back, 'neck') + (arms ? 0 : MY.edgeLen(front, 'armhole') + MY.edgeLen(back, 'armhole'))) * 2 + (arms ? 10 : 20), sv = null, pieces;
       var bb = new B('binding', 'Bias binding', { in3d: false, note: 'Cut on the true bias (45°), join strips as needed.' });
       bb.at(0, 0).line(Math.min(bl, 140), 0, 'long').line(Math.min(bl, 140), 3.5, 'end').line(0, 3.5, 'long'); var bind = bb.close('end'); bb.grain(3, 0.5, 6, 3.5);
       var seams = [{ id: 'cb', label: 'Centre back (zip)', a: 'back.cb', b: 'back.cb', mode: 'cross' },
         { id: 'shoulder', label: 'Shoulder seams', a: 'front.shoulder', b: 'back.shoulder', ease: 0.4 },
         { id: 'side', label: 'Side seams', a: t.bd ? 'front.side+side2' : 'front.side', b: 'back.side' }];
       if (t.bd) seams.unshift({ id: 'darts', label: 'Bust darts', a: 'front.dart1', b: 'front.dart2', mode: 'self' });
-      return { pieces: [front, back, bind], seams: seams,
-        steps: [
+      pieces = [front, back, bind];
+      if (arms) {
+        var AH = { f: MY.edgeLen(front, 'armhole'), b: MY.edgeLen(back, 'armhole') }, Wb = m.bicep + 5.5;
+        sv = sleeve('sleeve', AH, m, { bicepEase: 5.5, capEase: 1.6, length: { short: 22, elbow: 34, long: m.armLen + 1 }[o.sleeve] || 22, hem: o.sleeve === 'long' ? m.wrist + 8 : o.sleeve === 'elbow' ? Wb - 4 : Wb - 2, hemSa: 3 });
+        pieces.push(sv);
+        seams.push({ id: 'capF', label: 'Sleeve to front armhole', a: 'sleeve.capF', b: 'front.armhole', ease: 0.8 }, { id: 'capB', label: 'Sleeve to back armhole', a: 'sleeve.capB', b: 'back.armhole', ease: 0.8 },
+          { id: 'underarm', label: 'Sleeve underarm seams', a: 'sleeve.underarmF', b: 'sleeve.underarmB', mode: 'self' });
+      }
+      if (o.pocket === 'patch') { var pw = MY.clamp(m.hip / 7.2, 12, 17); mark(front, patchMark(hqF * 0.56 - pw / 2, t.yw + sh + 9, pw, pw * 1.08, 0)); pieces.push(patch('pocket', 'Patch pocket', pw, pw * 1.08, { cut: 2 })); }
+      return { pieces: pieces, seams: seams,
+        steps: (o.pocket === 'patch' ? [pocketStep()] : []).concat([
           { id: 'darts', title: t.bd ? 'Sew the bust darts' : 'Stay-stitch the neckline', seams: t.bd ? ['darts'] : [], text: t.bd ? 'Sew each dart from the side seam to its point and press it downwards over a ham.' : 'Stitch 1 cm in from the neck and armhole edges so the curves keep their shape.' },
           { id: 'zip', title: 'Centre back and zip', seams: ['cb'], text: 'Insert the invisible zip at the top of the centre back, then sew the seam below it.' },
           { id: 'shoulders', title: 'Join the shoulders', seams: ['shoulder'], text: 'Sew front to back at the shoulders and press open.' },
           { id: 'neck', title: 'Bind the neckline', seams: [], text: 'Press the binding into a gentle curve with steam, sew it to the neckline right sides together, then turn it fully inside and topstitch.' },
-          { id: 'sides', title: 'Sew the side seams', seams: ['side'], text: 'Sew front to back from armhole to hem. Try it on now: this is the seam to take in or let out.' },
-          { id: 'arms', title: 'Bind the armholes', seams: [], text: 'Bind each armhole the same way as the neckline, starting at the side seam.' },
-          { id: 'hem', title: 'Hem', seams: [], text: 'Turn up 3 cm, press, and stitch by hand with a blind hem for a couture finish.' }],
-        info: [['Bust ease', '8 cm'], ['Bust dart', t.bd ? MY.round(t.bd) + ' cm' : 'none (straight figure)'], ['Waist', shaped ? 'shaped to waist + 8 cm' : 'straight']] };
+          { id: 'sides', title: 'Sew the side seams', seams: ['side'], text: 'Sew front to back from armhole to hem. Try it on now: this is the seam to take in or let out.' }], arms ? [{ id: 'sleeve', title: 'Make the sleeves', seams: ['underarm'], text: 'Sew the underarm seams and press them open. Turn up the sleeve hems 3 cm and stitch by hand or machine. Run two rows of long stitches over the top of the cap, between the notches.' },
+          { id: 'setin', title: 'Set the sleeves in', seams: ['capF', 'capB'], text: 'Turn the dress inside out and drop the sleeve in, right sides together. Match the underarm seams, the notches and the top of the cap to the shoulder seam. Pull up the long stitches until the cap fits, spread the fullness evenly and sew with the sleeve facing you.', tip: 'Eased, not gathered: from the outside there should be no pleats, only a gentle roundness.' }] :
+          [{ id: 'arms', title: 'Bind the armholes', seams: [], text: 'Bind each armhole the same way as the neckline, starting at the side seam.' }], [
+          { id: 'hem', title: 'Hem', seams: [], text: 'Turn up 3 cm, press, and stitch by hand with a blind hem for a couture finish.' }]),
+        info: [['Bust ease', bustEase + ' cm'], ['Bust dart', t.bd ? MY.round(t.bd) + ' cm' : 'none (straight figure)'], ['Waist', shaped ? 'shaped to waist + 8 cm' : 'straight']] };
     } });
 
   /* ================================================================== Kimono jacket */
@@ -510,7 +571,9 @@
     opts: [
       { key: 'length', label: 'Length below the waist', type: 'range', min: 5, max: 60, step: 1, def: 24, unit: 'cm' },
       { key: 'sleeve', label: 'Sleeve length (from the body)', type: 'range', min: 18, max: 55, step: 1, def: 36, unit: 'cm' },
-      { key: 'ease', label: 'Ease', type: 'choice', values: [['easy', 'Easy'], ['roomy', 'Roomy']], def: 'easy' }],
+      { key: 'ease', label: 'Ease', type: 'choice', values: [['easy', 'Easy'], ['roomy', 'Roomy']], def: 'easy' },
+      { key: 'pocket', label: 'Pockets', type: 'choice', values: [['none', 'None'], ['patch', 'Patch pockets']], def: 'none' }],
+    rules: [{ key: 'pocket', value: 'patch', if: function (o) { return o.length < 20; }, why: 'Patch pockets need 20 cm below the waist: on a shorter jacket your hands would push at the hem.' }],
     refs: [['FreeSewing: Tamiko zero-waste top (MIT)', REF_FS], ['Traditional kimono construction: straight-cut panels (public domain technique)', REF_FS]],
     draft: function (m, o) {
       var e = o.ease === 'roomy' ? 28 : 18, bw = (m.chest + e) / 4, nw = m.neck / 6 + 1.8, armD = MY.clamp(m.bicep / 2 + 9, 20, 30);
@@ -531,18 +594,20 @@
       var nb = new B('band', 'Neckband', { in3d: false, note: 'One long strip; join two if your fabric is narrow.' });
       nb.at(0, 0).line(Math.min(edgeLen, 150), 0, 'long').line(Math.min(edgeLen, 150), 12, 'end').line(0, 12, 'long'); var band = nb.close('end'); nb.grain(4, 6, 30, 6);
       var belt = new B('belt', 'Belt', { in3d: false }); belt.at(0, 0).line(150, 0, 'long').line(150, 8, 'end').line(0, 8, 'long'); var beltp = belt.close('end'); belt.grain(4, 4, 60, 4);
-      return { pieces: [back, front, sv, band, beltp],
+      var pieces = [back, front, sv, band, beltp];
+      if (o.pocket === 'patch') { var pw = MY.clamp(bw * 0.6, 13, 18), ph = Math.min(pw * 1.1, o.length - 5); mark(front, patchMark((bw - pw) / 2 + 0.5, 2 + m.backLen + 2, pw, ph, 0)); pieces.push(patch('pocket', 'Patch pocket', pw, ph, { cut: 2 })); }
+      return { pieces: pieces,
         seams: [{ id: 'shoulder', label: 'Shoulder seams', a: 'front.shoulder', b: 'back.shoulder' },
           { id: 'armF', label: 'Sleeve to front', a: 'sleeve.arm', b: 'front.armhole' },
           { id: 'armB', label: 'Sleeve to back', a: 'sleeve.arm\'', b: 'back.armhole' },
           { id: 'under', label: 'Underarm seams', a: 'sleeve.under', b: 'sleeve.under\'', mode: 'self' },
           { id: 'side', label: 'Side seams', a: 'front.side', b: 'back.side' }],
-        steps: [
+        steps: (o.pocket === 'patch' ? [pocketStep()] : []).concat([
           { id: 'shoulders', title: 'Join the shoulders', seams: ['shoulder'], text: 'Fronts to back at the shoulders, right sides together. French seams look beautiful inside an unlined kimono.' },
           { id: 'sleeves', title: 'Attach the sleeves', seams: ['armF', 'armB'], text: 'Open the jacket flat. Match the fold of each sleeve to the shoulder seam and sew the sleeve\'s straight edge to the body.' },
           { id: 'sides', title: 'Sew the underarm and side seams', seams: ['under', 'side'], text: 'Fold at the shoulders and sew from the cuff, around the corner, down to the hem in one seam. Clip into the corner.' },
           { id: 'band', title: 'Add the neckband', seams: [], text: 'Fold the band in half lengthwise and sew it all along the front edges and back neck, centred at the back. Press it towards the band.' },
-          { id: 'hems', title: 'Hem the body and cuffs; make the belt', seams: [], text: 'Turn up and stitch the hem and cuffs. Fold, sew and turn the belt, and add two thread loops at the waist.' }],
+          { id: 'hems', title: 'Hem the body and cuffs; make the belt', seams: [], text: 'Turn up and stitch the hem and cuffs. Fold, sew and turn the belt, and add two thread loops at the waist.' }]),
         info: [['Body width', MY.round(bw * 4) + ' cm around (' + e + ' cm ease)'], ['Sleeve depth', MY.round(armD) + ' cm folded']] };
     } });
 
@@ -668,8 +733,10 @@
     notions: ['Light fusible shirt interfacing for the collar, stand, cuffs and plackets (about 0.5 m)', '10 shirt buttons (11 mm) plus 2 spares; cufflinks for double cuffs', 'Thread to match', 'Optional: collar stays'],
     opts: [
       { key: 'fit', label: 'Fit', type: 'choice', values: [['slim', 'Slim'], ['classic', 'Classic'], ['relaxed', 'Relaxed']], def: 'classic' },
-      { key: 'collar', label: 'Collar', type: 'choice', values: [['point', 'Point'], ['spread', 'Spread'], ['button', 'Button-down']], def: 'point' },
-      { key: 'cuff', label: 'Cuffs', type: 'choice', values: [['barrel', 'Barrel (buttoned)'], ['double', 'Double (cufflinks)']], def: 'barrel' },
+      { key: 'collar', label: 'Collar', type: 'choice', values: [['point', 'Point'], ['spread', 'Spread'], ['button', 'Button-down'], ['band', 'Stand only (band collar)']], def: 'point' },
+      { key: 'sleeve', label: 'Sleeve', type: 'choice', values: [['long', 'Long'], ['short', 'Short']], def: 'long' },
+      { key: 'cuff', label: 'Cuffs', type: 'choice', values: [['barrel', 'Barrel (buttoned)'], ['double', 'Double (cufflinks)']], def: 'barrel', when: function (o) { return o.sleeve !== 'short'; } },
+      { key: 'pocket', label: 'Pockets', type: 'choice', values: [['none', 'None'], ['one', 'One, on the left'], ['two', 'Two']], def: 'none' },
       { key: 'pleat', label: 'Back', type: 'choice', values: [['box', 'Box pleat'], ['none', 'Plain']], def: 'box' },
       { key: 'hem', label: 'Hem', type: 'choice', values: [['curved', 'Curved shirt-tail'], ['straight', 'Straight']], def: 'curved' },
       { key: 'length', label: 'Length below the waist', type: 'range', min: 14, max: 34, step: 1, def: 24, unit: 'cm' }],
@@ -715,8 +782,10 @@
       var back = bk.close('cb', { fold: true }); bk.grain(xs * 0.5, Y.y + 4, xs * 0.5, yhem - 8);
       // ---- sleeve: cap solved to the whole armhole, then the back cap split where the yoke seam meets it
       var cd = o.cuff === 'double' ? 7 : 6.5, ahF = MY.edgeLen(front, 'armhole'), ahY = MY.edgeLen(yoke, 'armhole'), ahB = MY.edgeLen(back, 'armhole');
-      var sv = sleeve('sleeve', { f: ahF, b: ahY + ahB }, m, { bicepEase: ease * 0.45 + 3, capEase: 1, length: m.armLen + 3 - cd, hem: m.wrist + 13, hemSa: 1 });
-      sv.note = 'Front of the sleeve on the left. Cut the placket slit 13 cm up from the hem, a third of the way across from the back seam; fold two 2 cm pleats into the hem.';
+      var brief = o.sleeve === 'short', Wb = m.bicep + ease * 0.45 + 3;
+      var sv = brief ? sleeve('sleeve', { f: ahF, b: ahY + ahB }, m, { bicepEase: ease * 0.45 + 3, capEase: 1, length: 24, hem: Wb - 1.5, hemSa: 4 }) :
+        sleeve('sleeve', { f: ahF, b: ahY + ahB }, m, { bicepEase: ease * 0.45 + 3, capEase: 1, length: m.armLen + 3 - cd, hem: m.wrist + 13, hemSa: 1 });
+      sv.note = brief ? 'Front of the sleeve on the left. The hem is turned up 1 cm and then 3 cm.' : 'Front of the sleeve on the left. Cut the placket slit 13 cm up from the hem, a third of the way across from the back seam; fold two 2 cm pleats into the hem.';
       splitEdgeAt(sv, 'capB', ahY * sv.info.capLen / (ahF + ahY + ahB), 'capY');
       // ---- collar stand, collar, cuffs, plackets (sewn flat: no 3D)
       var halfNeck = MY.edgeLen(front, 'neck') + MY.edgeLen(yoke, 'neck'), sh = 3.2, rise = 1.4;
@@ -751,8 +820,13 @@
       var slp = new B('splacket', 'Sleeve placket', { cut: 2, in3d: false, note: 'The tower placket over the cuff opening: fold the long edges in 1 cm, then in half.' });
       slp.at(0, 0).line(6, 0, 'end').line(6, 17, 'long').line(3, 18.5, 'tip').line(0, 17, 'tip');
       var splacket = slp.close('long'); slp.grain(3, 2, 3, 15);
-      var nb = 7, E = yhem - t.fnd;
-      return { pieces: [front, yoke, back, sv, stand, collar, cuff, placket, splacket],
+      var nb = 7, E = yhem - t.fnd, noFall = o.collar === 'band', pieces = [front, yoke, back, sv, stand];
+      if (!noFall) pieces.push(collar);
+      if (!brief) pieces.push(cuff);
+      pieces.push(placket);
+      if (!brief) pieces.push(splacket);
+      if (o.pocket === 'one' || o.pocket === 'two') { var cs = chestSpot(m, t, 3.2); mark(front, patchMark(cs.x, cs.y, cs.w, cs.h, cs.t, o.pocket === 'one' ? 'pocket, left only' : 'pocket', o.pocket === 'one' ? 'L' : null)); pieces.push(patch('pocket', 'Chest pocket', cs.w, cs.h, { point: cs.t, cut: o.pocket === 'two' ? 2 : 1 })); }
+      var out = { pieces: pieces,
         seams: [{ id: 'yoke', label: 'Back to the yoke', a: 'yoke.yoke', b: 'back.yoke', ease: px ? -px : 0 },
           { id: 'shoulder', label: 'Fronts to the yoke (shoulders)', a: 'front.shoulder', b: 'yoke.shoulder' },
           { id: 'capF', label: 'Sleeve to front armhole', a: 'sleeve.capF', b: 'front.armhole', ease: 0.4 },
@@ -775,7 +849,31 @@
           { id: 'cuffs', title: 'Pleat the sleeve hems and attach the cuffs', seams: [], text: 'Fold the two pleats towards the placket. Make each cuff (sew round three sides, trim, turn, press), then sew it to the sleeve and edge-stitch the inside down.' },
           { id: 'hem', title: 'Narrow hem', seams: [], text: 'Turn the hem up 3 mm twice and stitch. A rolled-hem foot makes the curve of a shirt-tail easy.' },
           { id: 'buttons', title: 'Buttonholes and buttons', seams: ['buttons'], text: 'Horizontal buttonhole in the stand, vertical ones down the placket (' + nb + '), one in each cuff' + (o.collar === 'button' ? ' and in each collar point' : '') + '. Sew the buttons on the left front and cuffs, with a short thread shank.', tip: 'Spare buttons go on the inside of the front hem, the way shirtmakers do it.' }],
-        info: [['Chest ease', ease + ' cm'], ['Collar stand', MY.round(halfNeck * 2) + ' cm round the neck, ' + sh + ' cm high'], ['Sleeve cap', MY.round(sv.info.capHeight) + ' cm high for a ' + MY.round(ahF + ahY + ahB) + ' cm armhole'], ['Cuff', MY.round(cuffL) + ' cm (wrist + ' + (cuffL - m.wrist) + ' cm)']] };
+        info: [['Chest ease', ease + ' cm'], ['Collar stand', MY.round(halfNeck * 2) + ' cm round the neck, ' + sh + ' cm high'], ['Sleeve cap', MY.round(sv.info.capHeight) + ' cm high for a ' + MY.round(ahF + ahY + ahB) + ' cm armhole']].concat(brief ? [] : [['Cuff', MY.round(cuffL) + ' cm (wrist + ' + (cuffL - m.wrist) + ' cm)']]) };
+      // the design changes the work too: steps that no longer exist go, the others say what is really there
+      var St = function (id) { return out.steps.filter(function (q) { return q.id === id; })[0]; };
+      if (noFall) {
+        out.seams = out.seams.filter(function (q) { return q.id !== 'collar'; });
+        St('collar').seams = []; St('collar').title = 'Make the band collar';
+        St('collar').text = 'Sew the two stands together along the top edge and round both ends. Trim, clip the curve, turn and press. Sew the outer stand to the neckline, fold the inner one down over the seam and edge-stitch it all round.';
+        St('collar').tip = 'Sew both ends from the neck edge towards the centre back: then both curves come out the same.';
+      }
+      if (brief) {
+        out.steps = out.steps.filter(function (q) { return q.id !== 'splackets' && q.id !== 'cuffs'; });
+        out.steps.splice(out.steps.findIndex(function (q) { return q.id === 'hem'; }), 0, { id: 'sleevehem', title: 'Hem the short sleeves', seams: [], text: 'Turn the sleeve hem up 1 cm and then 3 cm, press, and stitch close to the inner fold.' });
+        St('sides').text = 'Fold right sides together and sew from the sleeve hem, through the underarm, to the shirt hem. Flat-fell it like the armhole.';
+      }
+      if (noFall || brief) {
+        var what = [noFall ? 'one stand' : 'one collar, one stand'].concat(brief ? [] : ['two cuffs']);
+        St('interface').title = 'Interface the ' + (noFall ? 'stand' : 'collar, stand') + (brief ? '' : ', cuffs') + ' and plackets';
+        St('interface').text = 'Fuse light shirt interfacing to ' + what.join(', ') + ', the buttonhole placket and the button stand on the wearer\'s left front. Press, let them cool flat.';
+        if (noFall) St('interface').tip = 'Trim the interfacing out of the seam allowances of the stand: thin edges turn better.';
+        St('buttons').text = 'Horizontal buttonhole in the stand, vertical ones down the placket (' + nb + ')' + (brief ? '' : ', one in each cuff') + (o.collar === 'button' ? ', one in each collar point' : '') + '. Sew the buttons on the left front' + (brief ? '' : ' and cuffs') + ', with a short thread shank.';
+      }
+      if (o.pocket === 'one' || o.pocket === 'two') out.steps.splice(2, 0, pocketStep(o.pocket === 'two' ? null : 'Turn the top edge down 1 cm and then 2 cm and stitch it. Press the other edges in 1 cm. Pin the pocket on its marked outline on the wearer\'s left front only, and topstitch round three sides, 2 mm from the edge.'));
+      out.notions = ['Light fusible shirt interfacing for the ' + (noFall ? 'stand' : 'collar, stand') + (brief ? '' : ', cuffs') + ' and plackets (about 0.5 m)',
+        (nb + 1 + (brief ? 0 : o.cuff === 'double' ? 0 : 2) + (o.collar === 'button' ? 2 : 0)) + ' shirt buttons (11 mm) plus 2 spares' + (!brief && o.cuff === 'double' ? ', and cufflinks' : ''), 'Thread to match'].concat(noFall ? [] : ['Optional: collar stays']);
+      return out;
     } });
 
   /* ================================================================== Tailored jacket */
@@ -787,7 +885,9 @@
       { key: 'fit', label: 'Fit', type: 'choice', values: [['slim', 'Slim'], ['classic', 'Classic'], ['easy', 'Easy']], def: 'classic' },
       { key: 'buttons', label: 'Front buttons', type: 'choice', values: [['1', 'One'], ['2', 'Two'], ['3', 'Three']], def: '2' },
       { key: 'lapel', label: 'Lapel width', type: 'range', min: 5, max: 9, step: 0.5, def: 7, unit: 'cm' },
+      { key: 'pocket', label: 'Pockets', type: 'choice', values: [['flap', 'Flap pockets'], ['patch', 'Patch pockets']], def: 'flap' },
       { key: 'length', label: 'Length below the waist', type: 'range', min: 16, max: 34, step: 1, def: 26, unit: 'cm' }],
+    rules: [{ key: 'pocket', value: 'patch', if: function (o) { return o.length < 22; }, why: 'Patch pockets need 22 cm below the waist to be deep enough for a hand.' }],
     refs: [['FreeSewing: Jaeger jacket and Carlton coat (MIT)', REF_FS], ['W. D. F. Vincent, The Cutters\' Practical Guide: lounge jackets (public domain)', REF_VINCENT], ['Seamly2D (GPLv3)', REF_SEAMLY]],
     draft: function (m, o, fig) {
       var ease = { slim: 9, classic: 12, easy: 16 }[o.fit] || 12;
@@ -878,8 +978,10 @@
       var wl = new B('welt', 'Breast welt', { cut: 2, in3d: false, note: 'Cut 1 in the cloth, interfaced, folded in half: 10.5 × 2.5 cm finished, slanted up towards the arm.' });
       wl.at(0, 0).line(11.5, 0, 'long').line(12, 5, 'end').line(0.5, 5, 'long');
       var welt = wl.close('end'); wl.grain(2, 2.5, 10, 2.5);
-      var E = (yhem - 5.5) - yb;
-      return { pieces: [front, side, back, sv, collar, facing, flap, welt],
+      var E = (yhem - 5.5) - yb, onIt = o.pocket === 'patch', pw = MY.clamp(xfa - 6, 9.5, 17), ph = Math.min(pw * 1.2, o.length - 9);
+      if (onIt) mark(front, patchMark(3.5, t.yw + 5, pw, ph, 0)); else mark(front, { type: 'line', x1: 3.5, y1: t.yw + 6.5, x2: Math.min(19.5, xfa - fsw / 2 - 1.2), y2: t.yw + 6, label: 'pocket opening' });
+      mark(front, { type: 'line', x1: Math.max(1, t.AFf.x - 12), y1: t.yc - 1, x2: t.AFf.x - 1.5, y2: t.yc - 2, label: 'welt, left', only: 'L' });
+      return { pieces: [front, side, back, sv, collar, facing].concat(onIt ? [patch('pocket', 'Patch pocket', pw, ph, { cut: 2, note: 'Cut 2, and 2 in lining. Round off the lower corners with a saucer.' })] : [flap], [welt]),
         seams: [{ id: 'frontside', label: 'Front to side panel', a: 'front.sideF', b: 'side.front' },
           { id: 'cb', label: 'Centre back seam', a: 'back.cb', b: 'back.cb', mode: 'cross' },
           { id: 'backside', label: 'Back to side panel', a: 'back.sideB', b: 'side.back' },
@@ -893,6 +995,7 @@
             buttons: { n: nb, t0: nb === 1 ? 0.96 : MY.clamp(1 - (nb - 1) * 10 / E - 0.04, 0.05, 0.9), t1: 0.96 } }],
         steps: [
           { id: 'canvas', title: 'Canvas the fronts', seams: [], text: 'Fuse or pad-stitch the canvas to the wrong side of both fronts, stopping 1 cm short of the roll line. Tape the roll line from the top button to the neck, pulling the tape a little tight so the lapel hugs the chest.', tip: 'Roll the lapel over your hand while you pad-stitch it: it learns the curve it will keep for life.' },
+          onIt ? { id: 'pockets', title: 'Patch pockets and breast welt', seams: [], text: 'Line each pocket: sew the lining to it round the edge, leaving a gap at the bottom, turn and press. Pin it on the marked outline, a little loose so a hand fits in, and sew it on by hand from the inside or topstitch it. Then sew the breast welt on the left front.', tip: 'Pin the pockets with the front lying over your knee, not flat on the table: the curve keeps them from pulling.' } :
           { id: 'pockets', title: 'Flap pockets and breast welt', seams: [], text: 'Make the flaps (sew round, trim, turn, press). Mark the pocket lines on the fronts and sew the jetted pockets with the flaps tucked in; then the breast welt on the left front.', tip: 'Practise one pocket on a scrap of the cloth first. Every tailor does.' },
           { id: 'fronts', title: 'Join the fronts to the side panels', seams: ['frontside'], text: 'Right sides together, the panel\'s front edge to the front. Press open over a ham, shaping the waist with steam.' },
           { id: 'back', title: 'Centre back and back panel seams', seams: ['cb', 'backside'], text: 'Sew the centre back seam, then the backs to the side panels. Press everything open; the body is now one piece.' },
@@ -910,6 +1013,23 @@
   MY.PATTERN_ORDER = ['tee', 'shirt', 'waistcoat', 'jacket', 'shift', 'aline', 'circle', 'trousers', 'kimono', 'tote', 'block'];
   MY.defaultOpts = function (pat) { var o = {}; (pat.opts || []).forEach(function (x) { o[x.key] = x.def; }); return o; };
 
+  /* ------------------------------------------------------------------ which designs go together
+     A pattern's `rules` name the combinations that don't sew, with the reason; an option's `when` hides it when it means
+     nothing (cuffs on a short sleeve). Everything else is offered, and tools/testing/designtest.js drafts every one. */
+  MY.settleOpts = function (pat, want) {   // -> {o: options that go together, notes: [why something was not used]}
+    var o = {}, notes = [];
+    (pat.opts || []).forEach(function (x) { o[x.key] = want && want[x.key] != null ? want[x.key] : x.def; if (x.type === 'choice' && !x.values.some(function (v) { return String(v[0]) === String(o[x.key]); })) o[x.key] = x.def; });
+    (pat.rules || []).forEach(function (r) { if (String(o[r.key]) === r.value && r.if(o)) { o[r.key] = pat.opts.filter(function (x) { return x.key === r.key; })[0].def; notes.push(r.why); } });
+    return { o: o, notes: notes };
+  };
+  MY.optShown = function (pat, od, o) { return !od.when || od.when(o); };
+  MY.optBlocked = function (pat, od, o) {   // -> [[value, label, why]] for the choices this design can't take
+    return (pat.rules || []).filter(function (r) { return r.key === od.key; }).map(function (r) {
+      var q = Object.assign({}, o); q[r.key] = r.value;
+      return r.if(q) ? [r.value, od.values.filter(function (v) { return v[0] === r.value; })[0][1], r.why] : null;
+    }).filter(Boolean);
+  };
+
   /* ------------------------------------------------------------------ drafting a project, with the hand edits applied */
   function cloneP(p) { return JSON.parse(JSON.stringify(p)); }
   MY.cloneP = cloneP;
@@ -925,9 +1045,10 @@
     } else {
       var m = pr.m || MY.sizeMeasures(pr.figure || 'straight', pr.size || 'M'), o = {};
       if (nfit) m = MY.fitMeasures(m, pr.fit);
-      (pat.opts || []).forEach(function (x) { o[x.key] = pr.opts && pr.opts[x.key] != null ? pr.opts[x.key] : x.def; });
+      o = MY.settleOpts(pat, pr.opts).o;
       out = pat.draft(m, o, pr.figure || 'straight');
-      out.pat = pat;
+      out.pat = out.notions ? Object.assign({}, pat, { notions: out.notions }) : pat;
+      out.o = o;
       // pieces the person imported or traced on top of a drafted pattern
       if (pr.custom && pr.custom.pieces && pr.custom.pieces.length) out.pieces = out.pieces.concat(cloneP(pr.custom.pieces));
     }
@@ -936,6 +1057,7 @@
       out.info = (out.info || []).concat([['Fit changes', nfit + ' from your test garment, redrafted in']]);
     }
     var edits = pr.edits || {};
+    out.aside = [];   // hand edits that belong to another design (other points): kept in the project, not used now
     out.pieces = out.pieces.map(function (pc) {
       var ed = edits[pc.id];
       if (!ed) return pc;
@@ -948,7 +1070,7 @@
           if (n.co) { n.co.x += d[0] + (d[4] || 0); n.co.y += d[1] + (d[5] || 0); }
         });
         pc.edited = 'offset';
-      }
+      } else if (ed.mode === 'offset' && ed.d) out.aside.push(pc.name);
       if (ed.place) pc.place = ed.place;
       return pc;
     });
