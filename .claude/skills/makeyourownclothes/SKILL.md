@@ -55,7 +55,7 @@ client_code/
                            localStorage via MY.projects.local*, members: server); to_js / to_py; jget (safe JS property
                            read); Later (debounce on setTimeout); thumbnails and engine helpers
   Layouts/Shell            fascia header + menu, footer, phone tab bar + More sheet (guests get it too)
-  Pages/                   Landing, Auth, Profile, Wardrobe, Patterns, Measure, Studio, Book, Fabrics, Showroom, Tailor,
+  Pages/                   Landing, Auth, Profile, Wardrobe, Sizes, Patterns, Measure, Alter, Buy, Mockup, Proofs, Bloggers, Kit, Studio, Book, Fabrics, Showroom, Tailor,
                            Requests (the board), Request (one commission), Admin
   Components/              Html (engine markup), Fitting (3D, mounts on show, queues calls), CuttingTable (MY.Table),
                            MeasureDiagram, Docket
@@ -113,6 +113,23 @@ contact_shared, reviewed, reviewed_by), **bid_messages** (bid, request, sender, 
 - **People**: table `people`; the free limit is in Projects.py. **Fitting photos**: my-photos.js, IndexedDB only; never
   send them to the server.
 - **Lifetime price**: server_code/lifetime_config.py. Drafting, fitting and home printing stay free.
+- **Measure me right** (my-check.js): `MY.openDoubts` compares pairs of measurements. Ranges are wide on purpose and the words
+  are about the tape, never about the body. **Alter what I own** (my-alter.js, Pages/Alter, Components/TightHere on the
+  landing): `MY.alterPlan` / `alterView`; browser only.
+- **Change the design** (my-drafts.js): each pattern's `opts` and `rules`; always read options through `MY.settleOpts` and
+  `MY.optRows`. After a change run `designtest.js` (830 designs). `MY.CUTS`/`cutText` say how many of each piece.
+- **Cloth amounts** (my-draw.js `MY.layout`, my-buy.js `MY.buyPlan`): shrinkage divides by (1 - shrink). Test: buytest.js.
+- **Close-ups** (my-closeup.js): 32 drawings of 3 to 5 frames; `MY.closeupsFor(pattern, step, opts)` picks them for the book.
+- **Paper mock-up** (my-mock.js): crops real draft curves; every answer must parse with MY.parseFit (mocktest.js).
+- **Sizes by date** (Pages/Sizes, table `measure_log`, one row a day, 60 at most; guests: browser key `measureLog`).
+  `MY.remake` (my-proof.js) copies a garment at new numbers; point-by-point pieces and favourite matches are dropped and
+  the page says so.
+- **Fit gallery** (Pages/Proofs, Proofs.py, tables `proofs`, `proof_reports`): the browser paints a new picture
+  (`MY.proofEditor`), the server strips all metadata again and works out the size ranges from the saved garment. Photos are
+  served at `/_/api/proof/<key>` only while live. "It's me" reports hide at once. Never fill it with samples.
+- **Blog codes** (Pages/Bloggers + Kit, Kits.py, tables `kits`, `kit_uses`): an admin makes the code; one copy-shop file per
+  reader is spent in CopyShop.py after the PDF is made. `used` counts accounts, not visits.
+- **Round 2 UI test**: `tools/ui/round2.js` on a fresh test server (it makes admin@example.com).
 - **Names strangers see**: only a typed name or a neutral word, never one built from an email address.
 - Timers: never `Timer()` in code (it doesn't tick unless placed on a form): use `my.Later`.
 

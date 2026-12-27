@@ -191,7 +191,10 @@
     var X = { x: 1, y: 0, z: 0 }, Z = { x: 0, y: 0, z: 1 }, lev = [];
     var y0 = B.rings[0].y, y1 = B.rings[B.rings.length - 1].y;
     for (var k = 0; k <= 46; k++) { var y = y0 + (y1 - y0) * k / 46, r = B.ringAt(y); lev.push({ c: { x: 0, y: y, z: r.cz }, e1: X, e2: Z, r1: r.a, r2: r.b }); }
-    lev.unshift({ c: { x: 0, y: y0 - 1.5, z: B.rings[0].cz }, e1: X, e2: Z, r1: B.rings[0].a * 0.6, r2: B.rings[0].b * 0.6 });
+    for (var u0 = 1; u0 <= 7; u0++) {   // drawing only: the seat closes in a round, not in an open shelf between the legs
+      var an = u0 / 7 * Math.PI / 2, sh = Math.max(0.02, Math.cos(an));
+      lev.unshift({ c: { x: 0, y: y0 - 5 * Math.sin(an), z: B.rings[0].cz }, e1: X, e2: Z, r1: B.rings[0].a * sh, r2: B.rings[0].b * sh });
+    }
     grp.add(new THREE.Mesh(loft(THREE, lev, 40), mat));
     // neck cap: brass disc + turned knob, like a tailor's dummy
     var cap = new THREE.Mesh(new THREE.CylinderGeometry(B.neckR * 1.02, B.neckR * 1.02, 1.6, 32), brass); cap.position.set(0, y1 + 0.8, 0); grp.add(cap);

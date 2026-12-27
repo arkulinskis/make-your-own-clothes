@@ -46,4 +46,6 @@ class TightHere(TightHereTemplate):
         sa = {"side": 1.5, "back": 1.5, "sleeve": 1.5, "inseam": 1.5, "hem": 3}
         v = json.loads(window.MY.alterView(my.to_js({"kind": self.kind, "change": {self.area: cm}, "sa": sa, "cb": False, "sleeves": True, "lined": False,
                                                      "pockets": False, "len": {}, "feel": [], "hemSa": 3, "flat": {}})))
-        self.art.html, self.say.text = v["art"], v["say"]
+        self.art.html = v["art"]
+        first = ("%s: %s " % (v["seams"][0]["name"], v["seams"][0]["facts"].split(". ")[0].lower() + ".")) if v["enough"] and v["seams"] else ""
+        self.say.text = first + v["say"]

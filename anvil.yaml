@@ -1081,7 +1081,7 @@ native_deps:
     <!-- Prepsto feedback panel: every "Submit feedback" link and button opens it (it is the only feedback channel). No floating button, no cookies, nothing loads until it is opened. Codes: APP_MAKER/prepsto-links.json -->
     <script src="https://prepsto.com/_/theme/widget.js" data-prepsto="tj27dtw" data-button="false" data-label="Submit feedback" async></script>
     <link rel="stylesheet" href="_/theme/icons.css?v=8960512985">
-    <link rel="stylesheet" href="_/theme/app.css?v=bfdcec781f">
+    <link rel="stylesheet" href="_/theme/app.css?v=53a82995a1">
     <script src="_/theme/app-kit.js?v=230397e666"></script>
     <!-- the drawing, drafting and 3D engines (theme/assets/my-*.js); the pages are Python Forms -->
     <script src="_/theme/my-core.js?v=61ff2a9f39"></script>
@@ -1089,7 +1089,7 @@ native_deps:
     <script src="_/theme/my-drafts.js?v=a3e89d69dc"></script>
     <script src="_/theme/my-fit.js?v=b4e0388710"></script>
     <script src="_/theme/my-draw.js?v=c5afae7b8a"></script>
-    <script src="_/theme/my-sim.js?v=7b5f8a5bad"></script>
+    <script src="_/theme/my-sim.js?v=302304ec8b"></script>
     <script src="_/theme/my-book.js?v=ced063940a"></script>
     <script src="_/theme/my-pages.js?v=a1f37d5124"></script>
     <script src="_/theme/my-table.js?v=5e6305555c"></script>
@@ -1097,7 +1097,7 @@ native_deps:
     <script src="_/theme/my-photos.js?v=0f9e9c755b"></script>
     <script src="_/theme/my-nd.js?v=5bd3df27c8"></script>
     <script src="_/theme/my-check.js?v=c7d797f26f"></script>
-    <script src="_/theme/my-alter.js?v=53c03e719e"></script>
+    <script src="_/theme/my-alter.js?v=38d1b5b0ed"></script>
     <script src="_/theme/my-buy.js?v=83c55b210e"></script>
     <script src="_/theme/my-closeup.js?v=020b2b8f1d"></script>
     <script src="_/theme/my-mock.js?v=07a21d7ffe"></script>

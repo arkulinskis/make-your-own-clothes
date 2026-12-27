@@ -198,7 +198,7 @@
     if (!plan.seams.length) return plan.cant.length ? 'No seam can fix this one. Here is what would.' : 'Nothing to move: it is within a few millimetres.';
     if (plan.enough) return plan.seams.some(function (s) { return s.top > 0; }) ? 'There is enough cloth inside the seams.' : 'This can be taken in.';
     var worst = plan.seams.filter(function (s) { return !s.enough; }).sort(function (a, b) { return b.short - a.short; })[0];
-    return 'Not enough cloth inside: ' + worst.name.toLowerCase() + ' need ' + MY.alterMark(worst.top) + ' on each edge and there are ' + MY.alterMark(worst.max) + ' to give.';
+    return 'Not enough cloth inside: ' + worst.name.toLowerCase() + (/seams/i.test(worst.name) ? ' need ' : ' needs ') + MY.alterMark(worst.top) + ' on each edge and there are ' + MY.alterMark(worst.max) + ' to give.';
   };
 
   /* ------------------------------------------------------------------ the drawing: inside out, half the change on every edge */

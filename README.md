@@ -22,6 +22,20 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
   **Measure with me**: a guided session, one measurement at a time with the figure highlighted, tricks for measuring on
   your own (or tips for a helper), two readings each (a third when they differ by more than 1 cm) and the average.
   **People I sew for**: members can keep named sets of measurements (one free, up to 40 with lifetime access).
+  Two numbers that can't both be true are pointed out with the reason, and any number can be confirmed as it is.
+- **Alter what you own** (`#alter/<kind>`): "too tight here" on a shirt, dress, jacket, skirt or trousers you already have,
+  or the garment measured flat, becomes chalk marks: which seam, how many millimetres at each point, whether the cloth
+  inside is enough, and what no seam can fix. Prints a step guide and a full-size strip. Nothing leaves the browser.
+- **How much cloth** (`#buy/<pattern>`, also in the Studio's lay plan): from the real lay plan at your size, for any width,
+  one-way prints, pattern repeats and shrinkage, with thread, interfacing and notions; metres and yards; a shopping list.
+- **Paper mock-up** (`#mockup/<pid>/<sleeve|collar|crotch>`): prints only the hard part, asks what you see, and writes the
+  answers into the fit changes.
+- **Sizes by date** (`#sizes`): every saved set of measurements with its date, what changed, and "Copy at today's size" for
+  any past garment (a new file; the old one stays as it was).
+- **Fit gallery** (`#proofs`): photos of real garments on the people who made them. It starts empty and says so. Photos are
+  cropped and covered in the browser, sizes are shown as 10 cm ranges unless the person chooses exact numbers, an admin
+  looks first, and the owner can take a photo back at any time.
+- **For sewing blogs** (`#bloggers`, `#kit/<code>`): a free pattern for the blogger and a code for readers.
 - **Pattern archive** (`#patterns/<kind>`): eleven parametric patterns drafted live to your measurements: T-shirt, **men's
   shirt** (two-piece collar on a stand, button front with plackets, back yoke with a box pleat, sleeve plackets, barrel or
   double cuffs, curved or straight hem), waistcoat, **tailored jacket** (notch lapels, three-piece body with a side panel and
@@ -55,8 +69,10 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
     and a **copy-shop PDF** on A0, A1 or 36 inch paper at true scale (part of lifetime access).
   - *Pattern facts* (info): about, the drafting maths, measurements used, open-source references, notes, and
     fitting photos before and after (they stay in this browser, never uploaded).
+  - **Change the design**: sleeve length, collar, pockets, cuffs and hems per pattern. Every combination on offer drafts, trues
+    up and lays out; what isn't offered says why.
 - **Making book** (`#book/<pid>`): prep, cutting, every sewing step with needle / stitch / seam allowance / finish / pressing
-  for the chosen cloth, seam diagrams, a 3D view per step, progress ticks, confetti on "mission complete", print.
+  for the chosen cloth, seam diagrams, 32 close-up drawings of the hard steps, a 3D view per step, progress ticks, confetti on "mission complete", print.
 - **Cloth room** (`#fabrics/<tab>/<key>`): 38 cloths, 14 fibres, weave and knit diagrams, ISO iron dots, care symbols,
   needles, stitch lengths, calculators, glossary, sources.
 - **Showroom** (`#showroom`): garments members shared, drawn from their real patterns; tip your hat, open read-only, copy.
@@ -85,6 +101,7 @@ shopfront with a quiet gentleman-spy wit. Built on [Anvil](https://anvil.works) 
   Recent decisions are listed.
 - **Requests**: all requests with the member's contact details, quotes waiting, status (on the board / quote accepted /
   closed; old waiting-list rows too).
+- **Photos** and **Blog codes**: nothing shows, and no code exists, before an admin says yes. Reported photos come first.
 - **Guild**: applications (kinds, city, remote, whether linked to an account and how many quotes): verify, decline, delete.
 - **Feedback** (older messages), **Users**, **Demo data** (eleven fictional members' garments incl. a shirt and a jacket,
   three open requests with quotes from demo tailors, one quote and one message waiting for review).

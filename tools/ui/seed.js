@@ -63,6 +63,7 @@
     window.SEED = { pid: pid, cid: location.hash.slice('#request/'.length) };
     // addresses with {pid} / {cid} in them, for the screenshot runs
     ['draft', 'like', 'make', 'fit', 'lay', 'info'].forEach((t) => { window.SEED['#studio/{pid}/' + t] = '#studio/' + pid + '/' + t; });
+    window.SEED.sizes = '#sizes';
     window.SEED['#book/{pid}'] = '#book/' + pid;
     return window.SEED;
   } catch (e) {
