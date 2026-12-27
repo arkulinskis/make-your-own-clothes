@@ -1,0 +1,24 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div class="alp-head">
+        <h1>Sizes by date</h1>
+        <p>Every set of measurements you save keeps its date. Reprint anything you sewed before at today's numbers; the old garment stays exactly as it was.</p>
+      </div>
+      <div class="ms-who" anvil:name="who_part"><anvil-component type="RepeatingPanel" name="who_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
+      <div class="sz-grid">
+        <section aria-labelledby="sz-dates"><h2 id="sz-dates">Measurements</h2>
+          <anvil-component type="RepeatingPanel" name="dates" prop:item_template="Make_Your_Own_Clothes.Items.SizeDate" prop:role='["sz-list"]'></anvil-component>
+          <p class="muted" anvil:name="no_dates">No dates yet. Save your measurements once and the first one appears here.</p>
+          <a class="ui-btn" href="#measure"><i class="ic ic-tape"></i>Measure again</a>
+          <p class="ui-hint" anvil:name="guest_note">Kept in this browser. <a href="#auth/signup">Open an account</a> to keep them on every device.</p>
+        </section>
+        <section aria-labelledby="sz-made"><h2 id="sz-made">Garments</h2>
+          <p class="muted"><anvil-component type="Label" name="today" prop:role='["inline"]'></anvil-component></p>
+          <anvil-component type="RepeatingPanel" name="garments" prop:item_template="Make_Your_Own_Clothes.Items.SizeGarment" prop:role='["sz-list"]'></anvil-component>
+          <p class="muted" anvil:name="no_garments">Nothing drafted for these measurements yet. <a href="#patterns">Choose a pattern</a></p>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

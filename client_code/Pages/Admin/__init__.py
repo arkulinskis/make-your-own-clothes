@@ -3,7 +3,7 @@ from anvil import *
 from ._anvil_designer import AdminTemplate
 from ... import state
 
-TABS = ["overview", "review", "requests", "guild", "feedback", "users", "demo"]
+TABS = ["overview", "review", "requests", "guild", "proofs", "kits", "feedback", "users", "demo"]
 
 
 class Admin(AdminTemplate):
@@ -19,11 +19,13 @@ class Admin(AdminTemplate):
         for name in TABS:
             getattr(self, name + "_part").visible = name == self.tab
             getattr(self, "tab_" + name).classes["on"] = name == self.tab
-        for panel in (self.feedback_panel, self.bid_panel, self.msg_panel, self.req_panel, self.guild_panel):
+        for panel in (self.feedback_panel, self.bid_panel, self.msg_panel, self.req_panel, self.guild_panel, self.proof_panel, self.kit_panel):
             panel.add_event_handler("x-changed", self._reload)
         o: dict = state.call("admin_overview") or {}
         n = int(((o.get("tailors") or {}).get("review")) or 0)
         self.review_tab_label.text = "Review (%d)" % n if n else "Review"
+        self.proofs_tab_label.text = "Photos (%d)" % o["proofs"] if o.get("proofs") else "Photos"
+        self.kits_tab_label.text = "Blog codes (%d)" % o["kits"] if o.get("kits") else "Blog codes"
         self._o = o
         getattr(self, "_" + self.tab)()
 
@@ -66,6 +68,17 @@ class Admin(AdminTemplate):
         d: dict = state.call("admin_tailors") or {"tailors": []}
         self.guild_panel.items = d["tailors"]
         self.no_guild.visible = not d["tailors"]
+
+    # ---- the fit gallery and the bloggers' codes
+    def _proofs(self):
+        rows = (state.call("admin_proofs") or {}).get("proofs") or []
+        self.proof_panel.items = rows
+        self.no_proofs.visible = not rows
+
+    def _kits(self):
+        rows = (state.call("admin_kits") or {}).get("kits") or []
+        self.kit_panel.items = rows
+        self.no_kits.visible = not rows
 
     @handle("sales_button", "click")
     def sales_button_click(self, **event_args):

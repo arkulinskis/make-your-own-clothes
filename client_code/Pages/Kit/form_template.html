@@ -1,0 +1,23 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div class="kt-code-ask" anvil:name="ask_part"><h1>A code from a blog?</h1>
+        <anvil-component type="Label" name="msg" prop:role='["muted-p"]'></anvil-component>
+        <div class="ui-row"><anvil-component type="TextBox" name="code_box" prop:placeholder="XXXX-XXXX-XXXX"></anvil-component><anvil-component type="Button" name="open_button" prop:text="Open it" prop:role='["btn", "btn-primary"]'></anvil-component></div></div>
+      <div class="kt-grid kt-top" anvil:name="kit_part">
+        <div>
+          <h1><anvil-component type="Label" name="title" prop:role='["inline"]'></anvil-component></h1>
+          <p>From <a anvil:name="blog_link" href="#kit" target="_blank" rel="nofollow noopener noreferrer"><anvil-component type="Label" name="blog" prop:role='["inline"]'></anvil-component></a>, who chose this design for you. It is drafted to your own measurements.</p>
+          <anvil-component type="RepeatingPanel" name="design" prop:item_template="Make_Your_Own_Clothes.Items.KV" prop:role='["my-kv"]'></anvil-component>
+          <div class="ui-row"><anvil-component type="Button" name="take_button" prop:text="Take the pattern" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component></div>
+          <anvil-component type="Label" name="said" prop:role='["muted-p"]'></anvil-component>
+          <div anvil:name="pics_part" class="kt-pics"><h2>Pictures for your article</h2><p class="muted">Each says on it that it was computed. Your own photos will always tell your readers more.</p>
+            <div class="ui-row"><anvil-component type="Button" name="pic3d_button" prop:text="The garment in 3D" prop:role='["btn", "btn-sm", "ic-download"]'></anvil-component><anvil-component type="Button" name="pieces_button" prop:text="The pieces" prop:role='["btn", "btn-sm", "ic-download"]'></anvil-component></div></div>
+        </div>
+        <div><div class="kt-3d"><anvil-component type="Make_Your_Own_Clothes.Components.Fitting" name="fit"></anvil-component></div>
+          <p class="ui-hint">Computed in size M, not a photo. Drag to turn it.</p>
+          <anvil-component type="Make_Your_Own_Clothes.Components.Html" name="pieces"></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -1,0 +1,24 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div class="alp-head">
+        <h1>You write about sewing?</h1>
+        <p>Take any pattern in your own size, free, as a copy-shop file. Your readers get the same pattern in theirs, with a code from you. Write what you really think: nobody here reads your article first.</p>
+      </div>
+      <div anvil:name="mine_part"><h2>Your codes</h2><anvil-component type="RepeatingPanel" name="panel" prop:item_template="Make_Your_Own_Clothes.Items.KitRow" prop:role='["kt-list"]'></anvil-component></div>
+      <div class="kt-grid">
+        <div anvil:name="form_part" class="ui-stack"><h2>Ask for a code</h2>
+          <label class="ui-field"><span>Name of your blog or channel</span><anvil-component type="TextBox" name="blog_box"></anvil-component></label>
+          <label class="ui-field"><span>Its address</span><anvil-component type="TextBox" name="url_box" prop:placeholder="https://"></anvil-component></label>
+          <label class="ui-field"><span>Pattern</span><anvil-component type="DropDown" name="pattern_drop"></anvil-component></label>
+          <anvil-component type="RepeatingPanel" name="opt_panel" prop:item_template="Make_Your_Own_Clothes.Items.OptRow" prop:role='["ui-stack"]'></anvil-component>
+          <label class="ui-field"><span>What would you like to write?</span><anvil-component type="TextArea" name="about_box" prop:height="90"></anvil-component></label>
+          <anvil-component type="Label" name="msg" prop:role='["msg-error"]'></anvil-component>
+          <div class="ui-row"><anvil-component type="Button" name="ask_button" prop:text="Ask the shop" prop:role='["btn", "btn-primary"]'></anvil-component></div></div>
+        <div anvil:name="guest_part"><h2>Ask for a code</h2><p>You need an account, so that only you can end the code and see its count.</p><anvil-component type="Button" name="signup_button" prop:text="Open an account" prop:role='["btn", "btn-primary"]'></anvil-component></div>
+        <div><h2>How it works</h2>
+          <anvil-component type="RepeatingPanel" name="rules" prop:item_template="Make_Your_Own_Clothes.Items.PlainRow" prop:role='["plr-list"]'></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

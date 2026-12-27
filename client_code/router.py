@@ -26,6 +26,10 @@ PAGES = {
     "alter": (None, "Alter what you own"),
     "buy": (None, "What to buy"),
     "mockup": (None, "Try it in paper"),
+    "sizes": (None, "Sizes by date"),
+    "proofs": (None, "Fit gallery"),
+    "bloggers": (None, "For sewing blogs"),
+    "kit": (None, "A pattern from a blog"),
     "tailor": (None, "Send to a seamstress"),
     "requests": (None, "The commission board"),
     "request": (None, "A commission"),
@@ -79,6 +83,18 @@ def _form(name):
     if name == "mockup":
         from .Pages.Mockup import Mockup
         return Mockup
+    if name == "sizes":
+        from .Pages.Sizes import Sizes
+        return Sizes
+    if name == "proofs":
+        from .Pages.Proofs import Proofs
+        return Proofs
+    if name == "bloggers":
+        from .Pages.Bloggers import Bloggers
+        return Bloggers
+    if name == "kit":
+        from .Pages.Kit import Kit
+        return Kit
     if name == "tailor":
         from .Pages.Tailor import Tailor
         return Tailor

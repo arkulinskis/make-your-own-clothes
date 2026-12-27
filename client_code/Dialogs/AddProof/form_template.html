@@ -1,0 +1,30 @@
+<div class="ui pf-dialog">
+  <anvil-component type="Label" name="title" prop:text="Show what you sewed" prop:role='["dlg-title"]'></anvil-component>
+  <p class="muted">Crop and cover the photo here. It leaves this device only when you press Send.</p>
+  <label class="ui-field"><span>Which garment?</span><anvil-component type="DropDown" name="garment"></anvil-component></label>
+  <label class="ui-btn fp-add"><i class="ic ic-camera"></i>Choose a photo<input class="ui-sr" type="file" accept="image/*" anvil:name="file_in" anvil:on-dom:change="self.file_change"></label>
+  <div class="pf-edit" anvil:name="edit_part">
+    <div class="pf-stage" anvil:name="stage"></div>
+    <div>
+      <p>Drag over your face, a tattoo or a name to cover it.</p>
+      <div class="ui-row"><anvil-component type="Button" name="cover_button" prop:text="Add a cover" prop:role='["btn", "btn-sm"]'></anvil-component><anvil-component type="Button" name="undo_button" prop:text="Remove the last" prop:role='["btn", "btn-sm", "btn-ghost"]'></anvil-component></div>
+      <anvil-component type="Label" name="covers" prop:role='["fine-print"]'></anvil-component>
+      <div class="pf-trim">
+        <label>Trim top<input type="range" min="0" max="45" value="0" data-side="top" anvil:name="t_top" anvil:on-dom:input="self.trim"></label>
+        <label>Trim bottom<input type="range" min="0" max="45" value="0" data-side="bottom" anvil:name="t_bottom" anvil:on-dom:input="self.trim"></label>
+        <label>Trim left<input type="range" min="0" max="45" value="0" data-side="left" anvil:name="t_left" anvil:on-dom:input="self.trim"></label>
+        <label>Trim right<input type="range" min="0" max="45" value="0" data-side="right" anvil:name="t_right" anvil:on-dom:input="self.trim"></label>
+      </div>
+    </div>
+  </div>
+  <b>Does it fit?</b>
+  <anvil-component type="RepeatingPanel" name="fit_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+  <label class="ui-field"><span>How does it fit?</span><anvil-component type="TextArea" name="notes_box" prop:height="70" prop:placeholder="The shoulders sit well, the sleeves reach the wrist."></anvil-component></label>
+  <label class="ui-field"><span>What went wrong, or what did you change?</span><anvil-component type="TextArea" name="wrong_box" prop:height="70"></anvil-component></label>
+  <anvil-component type="CheckBox" name="exact" prop:text="Show my exact numbers instead of a 10 cm range"></anvil-component>
+  <anvil-component type="Label" name="shown" prop:role='["fine-print"]'></anvil-component>
+  <anvil-component type="CheckBox" name="no_face" prop:text="No face, name or other person can be recognised in the picture"></anvil-component>
+  <anvil-component type="CheckBox" name="consent" prop:text="Yes, show this photo and these words to everybody who opens the gallery. I can take it back any time."></anvil-component>
+  <anvil-component type="Label" name="msg" prop:role='["msg-error"]'></anvil-component>
+  <div class="ui-row end"><anvil-component type="Button" name="close_button" prop:text="Cancel" prop:role='["btn", "btn-ghost"]'></anvil-component><anvil-component type="Button" name="send_button" prop:text="Send to the shop" prop:role='["btn", "btn-primary"]'></anvil-component></div>
+</div>

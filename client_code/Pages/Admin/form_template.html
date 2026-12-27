@@ -7,6 +7,8 @@
         <a href="#admin/review" anvil:name="tab_review"><i class="ic ic-shield"></i><anvil-component type="Label" name="review_tab_label" prop:role='["inline"]' prop:text="Review"></anvil-component></a>
         <a href="#admin/requests" anvil:name="tab_requests"><i class="ic ic-send"></i>Requests</a>
         <a href="#admin/guild" anvil:name="tab_guild"><i class="ic ic-needle"></i>Guild</a>
+        <a href="#admin/proofs" anvil:name="tab_proofs"><i class="ic ic-camera"></i><anvil-component type="Label" name="proofs_tab_label" prop:role='["inline"]'></anvil-component></a>
+        <a href="#admin/kits" anvil:name="tab_kits"><i class="ic ic-pen"></i><anvil-component type="Label" name="kits_tab_label" prop:role='["inline"]'></anvil-component></a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
         <a href="#admin/demo" anvil:name="tab_demo"><i class="ic ic-database"></i>Demo data</a>
@@ -49,6 +51,18 @@
         <p class="muted small">Seamstresses and tailors who applied. Verified members get a badge on their quotes and are matched to requests near them.</p>
         <anvil-component type="RepeatingPanel" name="guild_panel" prop:item_template="Make_Your_Own_Clothes.Items.GuildRow" prop:role='["ad-fb"]'></anvil-component>
         <div class="ui-empty" anvil:name="no_guild"><i class="ic ic-needle"></i><h3>No applications yet</h3></div>
+      </div>
+
+      <div anvil:name="proofs_part">
+        <p class="muted small">Nobody sees a photo before you say so. Look for a face, a name, another person or a child. "It's me" reports hide a photo at once.</p>
+        <anvil-component type="RepeatingPanel" name="proof_panel" prop:item_template="Make_Your_Own_Clothes.Items.AdminProofRow" prop:role='["ad-fb"]'></anvil-component>
+        <div class="ui-empty" anvil:name="no_proofs"><i class="ic ic-camera"></i><h3>No photos yet</h3></div>
+      </div>
+
+      <div anvil:name="kits_part">
+        <p class="muted small">Open the blog before you say yes. A code gives the blogger and up to 500 readers one free copy-shop file each. No email is sent: the answer appears on their page.</p>
+        <anvil-component type="RepeatingPanel" name="kit_panel" prop:item_template="Make_Your_Own_Clothes.Items.AdminKitRow" prop:role='["ad-fb"]'></anvil-component>
+        <div class="ui-empty" anvil:name="no_kits"><i class="ic ic-pen"></i><h3>No requests yet</h3></div>
       </div>
 
       <div anvil:name="feedback_part">

@@ -1036,7 +1036,7 @@
     var now = MY.settleOpts(pat, pr.opts).o;
     return (pat.opts || []).filter(function (o) { return MY.optShown(pat, o, now); }).map(function (o) {
       var v = now[o.key], no = MY.optBlocked(pat, o, now);
-      return { key: o.key, label: o.label, type: o.type, values: (o.values || []).filter(function (x) { return !no.some(function (n) { return n[0] === x[0]; }); }), min: o.min, max: o.max, step: o.step, unit: o.unit || '',
+      return { key: o.key, label: o.label, type: o.type, word: o.type === 'choice' ? (o.values.filter(function (x) { return x[0] === String(v); })[0] || ['', ''])[1] : (o.unit === 'cm' ? MY.len(+v) : String(v)), values: (o.values || []).filter(function (x) { return !no.some(function (n) { return n[0] === x[0]; }); }), min: o.min, max: o.max, step: o.step, unit: o.unit || '',
         value: o.type === 'choice' ? String(v) : +v, shown: o.type === 'choice' ? '' : (o.unit === 'cm' ? MY.len(+v) : String(v)),
         why: no.map(function (n) { return n[1] + ' isn\'t offered here. ' + n[2]; }).join(' ') };
     });

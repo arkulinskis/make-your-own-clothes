@@ -67,5 +67,9 @@ class Fitting(FittingTemplate):
     def frame(self, y, dist):
         self._do("frame", y, dist)
 
+    def snapshot(self):
+        """What the room shows now, as a JPEG data address ("" before it is ready)."""
+        return str(self._h.snapshot()) if self._h is not None else ""
+
     def current_step(self):
         return int(self._h.step()) if self._h is not None else -1

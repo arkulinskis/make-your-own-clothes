@@ -600,11 +600,19 @@ class Studio(StudioTemplate):
             state.toast("Open a free account first: the PDF is made on our side, from your lines only.", "error")
             router.go("auth", "signup")
             return
-        if not lifetime.gate("The copy-shop PDF"):
+        has_pass = bool(lifetime.badge()) and self.pr.pattern in ((state.call_quiet("my_passes") or {}).get("patterns") or [])
+        if has_pass:   # a blog's code: the server looks at the saved garment, so save it first
+            saved = my.save_project(self.pr)
+            if not saved or saved.get("ok") is False:
+                return
+            if not confirm("Your code from a blog gives you one copy-shop file of this pattern. Check the size and the fit changes first.", title="Use your free file now?",
+                           buttons=[("Not yet", False), ("Make the file", True)], role="app-dialog"):
+                return
+        elif not lifetime.gate("The copy-shop PDF"):
             return
         o = state.store_get("layOpts", {}) or {}
         doc = my.to_py(window.MY.copyShop(self.dr, self.pr, self._sa(), o.get("sheet") or "a0"))
-        r = state.call("copy_shop_pdf", doc, str(self.pr.code))
+        r = state.call("copy_shop_pdf", doc, str(self.pr.code), str(self.pr.pid))
         if r is not None and not isinstance(r, dict):
             download(r)
             state.toast("Ask the shop to print at 100 %, not \"fit to page\", and measure the squares.", "ok")

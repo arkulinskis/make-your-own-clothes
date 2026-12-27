@@ -98,6 +98,7 @@
     h.load = function (spec) { run(function (f) { f.load(spec); window.MY_FIT = f; }); };
     h.step = function () { return h.fit && h.fit.step ? h.fit.step() : -1; };
     h.stats = function () { return h.fit && h.fit.stats ? h.fit.stats() : null; };
+    h.snapshot = function () { return h.fit && h.fit.snapshot && !h.failed ? h.fit.snapshot() : ''; };
     h.destroy = function () { h.dead = true; if (h.fit && h.fit.destroy) h.fit.destroy(); h.fit = null; };
     if (!MY.webgl()) { el.innerHTML = '<div class="ui-empty" style="height:100%">3D needs WebGL, which is turned off in this browser. The cutting table and the making book work without it.</div>'; h.failed = true; return h; }
     el.innerHTML = '<div class="my-fit"><div class="fit-msg">Threading the needle…</div></div>';

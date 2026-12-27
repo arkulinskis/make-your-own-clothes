@@ -1,0 +1,22 @@
+---
+custom_component: true
+properties: []
+toolbox_item:
+  title: Too tight here
+  group: Make Your Own Clothes
+help_text: |
+  A small, playable piece of "Alter what you own" for the landing: pick a garment and a place, drag the amount, read the
+  chalk marks. The answer comes from the same engine as the #alter page (theme/assets/my-alter.js).
+---
+<div class="th">
+  <div class="th-art"><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="art"></anvil-component></div>
+  <div class="th-ask">
+    <anvil-component type="RepeatingPanel" name="kind_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+    <anvil-component type="RepeatingPanel" name="area_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+    <label class="th-amt"><anvil-component type="Label" name="amount_text" prop:role='["inline"]'></anvil-component>
+      <input type="range" min="1" max="10" step="0.5" value="3" anvil:name="amount" anvil:on-dom:input="self.amount_input"></label>
+    <anvil-component type="Label" name="say" prop:role='["th-say"]'></anvil-component>
+    <p class="th-note">Example: 1.5 cm of cloth inside each seam, as most shop clothes have.</p>
+    <a class="ui-btn primary lg" anvil:name="go_link" href="#alter">Mark a garment of mine</a>
+  </div>
+</div>

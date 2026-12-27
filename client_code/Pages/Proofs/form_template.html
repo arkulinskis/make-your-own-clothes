@@ -1,0 +1,18 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div class="alp-head">
+        <h1>Worn by the people who sewed it</h1>
+        <p>Real photos of garments from these patterns, with the size range and what went wrong. No models, and no made-up reviews.</p>
+        <anvil-component type="Button" name="add_button" prop:text="Show yours" prop:role='["btn", "btn-primary", "ic-camera"]'></anvil-component>
+      </div>
+      <div anvil:name="mine_part"><h2>Yours</h2><anvil-component type="RepeatingPanel" name="mine_panel" prop:item_template="Make_Your_Own_Clothes.Items.ProofCard" prop:role='["pf-grid"]'></anvil-component></div>
+      <anvil-component type="RepeatingPanel" name="pattern_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+      <anvil-component type="RepeatingPanel" name="panel" prop:item_template="Make_Your_Own_Clothes.Items.ProofCard" prop:role='["pf-grid"]'></anvil-component>
+      <div class="pf-none" anvil:name="empty"><h2><anvil-component type="Label" name="empty_title" prop:role='["inline"]'></anvil-component></h2>
+        <p>The page stays empty until somebody sews a garment and chooses to show it. You can test a pattern yourself for the price of an old bed sheet:</p></div>
+      <h2 anvil:name="test_title">Sew one and test the draft</h2>
+      <anvil-component type="RepeatingPanel" name="tests" prop:item_template="Make_Your_Own_Clothes.Items.TestGarment" prop:role='["pf-tests"]'></anvil-component>
+    </div>
+  </anvil-block>
+</anvil-form>
