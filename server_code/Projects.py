@@ -257,6 +257,7 @@ def clone_project(pid, new_pid, new_code):
     if r is None or not (r["shared"] or r["owner"] == me):
         return C.fail("That project can't be copied.")
     data = dict(r["data"] or {}) if r["owner"] == me else public_data(r["data"])
+    data.pop("mock", None)   # paper already tried belongs to the garment it was tried for
     data.update(pid=new_pid, code=C.text(new_code, 60) or data.get("code"), status="drafting", progress={"done": []}, shared=False)
     data["notes"] = ("Copied from %s by %s. " % (r["code"], C.name_of(r["owner"]))) + (data.get("notes") or "")
     return save_project(data)
@@ -311,12 +312,57 @@ def get_measurements():
     return {"dossier": me["measurements"], "units": me["units"] or "cm"}
 
 
+MOST_DATES = 60   # dated measurements kept for one person
+
+
+def _log(me, person, d, before=None):
+    """Keep today's measurements under today's date (one set a day). Call it inside the transaction that also writes the
+    member's or the person's own row: that write is what makes two simultaneous saves wait for each other."""
+    rows = list(app_tables.measure_log.search(tables.order_by("created", ascending=False), owner=me, person=person))
+    now = C.now()
+    if not rows and before and before.get("m") and before["m"] != d["m"]:   # measurements from before dates were kept
+        app_tables.measure_log.add_row(owner=me, person=person, day="", data=before, created=now)
+    day = now.date().isoformat()
+    today = next((r for r in rows if r["day"] == day), None)
+    if today is not None:
+        today.update(data=d, created=now)
+    elif not rows or (rows[0]["data"] or {}).get("m") != d["m"]:
+        app_tables.measure_log.add_row(owner=me, person=person, day=day, data=d, created=now)
+        for old in rows[MOST_DATES - 1:]:
+            old.delete()
+
+
 @anvil.server.callable(require_user=True)
+def list_measure_log(person_id=None):
+    """The dated measurements of the member (person_id None) or of one person they sew for, newest first."""
+    me = C.require_user()
+    person = None
+    if person_id is not None:
+        person = _my_person(me, person_id)
+        if person is None:
+            return C.fail("That person isn't in your list any more.")
+    rows = app_tables.measure_log.search(tables.order_by("created", ascending=False), owner=me, person=person)
+    return C.ok(rows=[{"id": r.get_id(), "day": r["day"], "dossier": r["data"]} for r in rows])
+
+
+@anvil.server.callable(require_user=True)
+def delete_measure_log(row_id):
+    me = C.require_user()
+    r = C.row_by_id(app_tables.measure_log, row_id)
+    if r is None or r["owner"] != me:
+        return C.fail("That date isn't in your list any more.")
+    r.delete()
+    return C.ok()
+
+
+@anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_measurements(dossier, units="cm"):
     me = C.require_user()
     d = clean_dossier(dossier)
     if d is None:
         return C.fail("Some measurements are missing or out of range.")
+    _log(me, None, d, before=me["measurements"])
     me.update(measurements=d, units="in" if units == "in" else "cm")
     return C.ok(dossier=d)
 
@@ -355,6 +401,7 @@ def save_person(person_id, name, dossier):
         r = _my_person(me, person_id)
         if r is None:
             return C.fail("That person isn't in your list any more.")
+        _log(me, r, d, before=r["data"])
         r.update(name=name, data=d, updated=C.now())
         return C.ok(person=_person(r))
     n = len(app_tables.people.search(owner=me))
@@ -362,7 +409,9 @@ def save_person(person_id, name, dossier):
         return C.fail(Lifetime.LOCKED_MESSAGE)
     if n >= MOST_PEOPLE:
         return C.fail("You can keep up to %d people. Remove one first." % MOST_PEOPLE)
-    return C.ok(person=_person(app_tables.people.add_row(owner=me, name=name, data=d, created=C.now(), updated=C.now())))
+    r = app_tables.people.add_row(owner=me, name=name, data=d, created=C.now(), updated=C.now())
+    _log(me, r, d)
+    return C.ok(person=_person(r))
 
 
 @anvil.server.callable(require_user=True)
@@ -371,6 +420,8 @@ def delete_person(person_id):
     r = _my_person(me, person_id)
     if r is None:
         return C.fail("That person isn't in your list any more.")
+    for old in app_tables.measure_log.search(owner=me, person=r):
+        old.delete()
     r.delete()
     return C.ok()
 

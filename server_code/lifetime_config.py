@@ -11,8 +11,9 @@ APP_NAME = "Make Your Own Clothes"
 FREE = [
     "All eleven patterns, drafted to your measurements",
     "Match a favourite, fit changes and the 3D fitting",
+    "Measuring, how much cloth to buy, and altering clothes you own",
     "Home printing, the SVG file and the projector",
-    "The making book and one other person to sew for",
+    "The making book with close-ups, and one other person to sew for",
 ]
 PAID = [
     "Copy-shop PDFs: A0, A1 and 36 inch rolls, no taping",

@@ -378,7 +378,7 @@ if "legal_server" in M:
 
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
-PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "get_project", "showroom", "join_guild",
+PUBLIC = {"kit_page", "list_proofs", "report_proof", "log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "get_project", "showroom", "join_guild",
           "commission_board", "commission_detail", "lifetime_status", "lifetime_confirm",}
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
@@ -426,5 +426,157 @@ assert T.projects.get(pid="pabcdef0123")["data"]["like"] == {"chest": 61.0}
 ok(call("share_project", "pabcdef0123", True))
 as_user(bob)
 assert "like" not in call("get_project", "pabcdef0123")["project"], "a favourite's size says something about its owner"
+
+# ---------------------------------------------------------------------------------- measurements by date
+def later(**kw):   # move this member's newest dated set back, as if it had been saved on another day
+    r = [x for x in T.measure_log.search(owner=kw["who"]) if x["person"] == kw.get("person")][-1]
+    r["day"], r["created"] = kw["day"], now - dt.timedelta(days=30)
+
+
+def set_of(**kw):
+    return {"figure": "straight", "size": "custom", "m": dict(SET["m"], **kw)}
+
+
+as_user(None)
+assert denied("list_measure_log") and denied("delete_measure_log", "x") and denied("save_measurements", SET)
+as_user(ana)
+ok(call("save_measurements", set_of(waist=80))), ok(call("save_measurements", set_of(waist=81)))
+log = [r for r in ok(call("list_measure_log"))["rows"] if r["day"]]
+assert len(log) == 1 and log[0]["dossier"]["m"]["waist"] == 81, "one set a day, the last one counts"
+later(who=ana, day="2026-10-01")
+ok(call("save_measurements", set_of(waist=81)))
+assert len([r for r in call("list_measure_log")["rows"] if r["day"]]) == 1, "the same numbers on another day are not a new date"
+ok(call("save_measurements", set_of(waist=84)))
+log = call("list_measure_log")["rows"]
+assert log[0]["dossier"]["m"]["waist"] == 84 and "2026-10-01" in [r["day"] for r in log]
+assert len(ok(call("list_measure_log", mum["id"]))["rows"]) >= 1, "each person has their own dates"
+as_user(bob)
+bad(call("list_measure_log", mum["id"])), bad(call("delete_measure_log", log[0]["id"]))
+assert call("list_measure_log")["rows"] == [], "dates are private"
+as_user(ana)
+ok(call("delete_measure_log", log[0]["id"])), bad(call("delete_measure_log", log[0]["id"]))
+ok(call("delete_person", mum["id"]))
+assert not [r for r in T.measure_log.search() if r["person"] is not None and r["person"]["name"] == "Mother"], "a removed person's dates go too"
+
+# ---------------------------------------------------------------------------------- the fit proof gallery
+import base64  # noqa: E402
+SECRET_PLACE = b"Exif\x00\x00GPS 56.9496 24.1052"
+
+
+def jpeg(w=600, h=800, tail=b"\xff\xd9"):
+    seg = lambda kind, body: b"\xff" + bytes([kind]) + (len(body) + 2).to_bytes(2, "big") + body  # noqa: E731
+    return b"\xff\xd8" + seg(0xE1, SECRET_PLACE) + seg(0xFE, b"a comment") + seg(0xC0, b"\x08" + h.to_bytes(2, "big") + w.to_bytes(2, "big") + b"\x01\x01\x11\x00") + seg(0xDA, b"\x01\x01\x00\x00\x3f\x00") + b"\x12\x34" * 50 + tail
+
+
+def photo(**kw):
+    return "data:image/jpeg;base64," + base64.b64encode(jpeg(**kw)).decode()
+
+
+as_user(None)
+assert call("list_proofs") == {"proofs": [], "total": 0, "mine": []}, "the gallery starts empty"
+GOOD = ("pabcdef0123", photo(), "changes", "The chest sits flat now.", "Too tight at the arm at first.", False, True)
+assert denied("add_proof", *GOOD) and denied("delete_proof", "x") and denied("proof_photo", "x") and denied("admin_proofs") and denied("admin_proof", "x", "show")
+as_user(bob)
+bad(call("add_proof", *GOOD), "somebody else's garment")
+assert denied("admin_proofs") and denied("admin_proof", "x", "show")
+as_user(ana)
+for i, v in ((6, False), (6, "yes"), (2, "great"), (3, "ok"), (4, ""), (1, "data:image/png;base64,AAAA"), (1, "data:image/jpeg;base64,AAAA"), (1, photo(w=5000)), (1, photo(tail=b"")), (0, None)):
+    bad(call("add_proof", *[v if k == i else g for k, g in enumerate(GOOD)]), (i, str(v)[:30]))
+first = ok(call("add_proof", *GOOD))["proof"]
+row = T.proofs.get(key=first["key"])
+stored = row["photo"].get_bytes()
+assert b"GPS" not in stored and b"comment" not in stored and stored.startswith(b"\xff\xd8") and stored.endswith(b"\xff\xd9"), "place and camera are taken out"
+assert row["sizes"] == {"m": {"height": [180, 190], "chest": [110, 120], "waist": row["sizes"]["m"]["waist"], "hip": row["sizes"]["m"]["hip"]}} or all(len(v) == 2 and v[1] - v[0] == 10 for v in row["sizes"]["m"].values()), row["sizes"]
+exact = ok(call("add_proof", *[True if k == 5 else g for k, g in enumerate(GOOD)]))["proof"]
+assert exact["sizes"]["m"]["chest"] == [118.0], "the numbers only when asked"
+as_user(None)
+assert call("list_proofs")["proofs"] == [], "nothing shows before an admin has looked"
+img = M["Proofs"].proof_image
+assert img(first["key"]).status == 404, "a waiting photo has no public address"
+bad(call("report_proof", first["key"], "me"), "nothing to report yet")
+as_user(bob)
+bad(call("proof_photo", first["key"])), bad(call("delete_proof", first["key"]))
+as_user(ana)
+assert ok(call("proof_photo", first["key"]))["src"].startswith("data:image/jpeg"), "the owner sees their own"
+as_user(admin)
+assert call("admin_overview")["proofs"] == 2 and len(call("admin_proofs")["proofs"]) == 2
+ok(call("admin_proof", first["key"], "show")), bad(call("admin_proof", first["key"], "eat")), bad(call("admin_proof", "nope", "show"))
+as_user(None)
+pub = call("list_proofs")["proofs"]
+assert len(pub) == 1 and pub[0]["by"] == "Ana" and "status" not in pub[0]
+for word in ("118", "ana@example.com", "pabcdef0123", SET["m"]["waist"], "like", "fit\""):
+    assert str(word) not in json.dumps(pub), ("a leak in the gallery", word)
+r = img(first["key"])
+assert r.status == 200 and r.headers["Cache-Control"] == "no-store"
+bad(call("report_proof", first["key"], "bored"))
+ok(call("report_proof", first["key"], "false", "Looks like a shop photo"))
+assert len(call("list_proofs")["proofs"]) == 1, "an ordinary report waits for an admin"
+assert ok(call("report_proof", first["key"], "me"))["hidden"] is True
+assert call("list_proofs")["proofs"] == [] and img(first["key"]).status == 404, "it's me: gone at once"
+as_user(admin)
+assert len(call("admin_proofs")["proofs"][0]["reports"]) == 2
+ok(call("admin_proof", first["key"], "show"))
+assert call("admin_proofs")["proofs"][0]["status"] == "waiting", "answered reports are done"
+as_user(ana)
+ok(call("delete_proof", first["key"]))
+assert img(first["key"]).status == 404 and T.proofs.get(key=first["key"]) is None and len(T.proof_reports.search()) == 0, "taken back means gone"
+as_user(admin)
+bad(call("admin_proof", first["key"], "show"), "an admin can't bring back what the member took back")
+
+# ---------------------------------------------------------------------------------- reader codes for blogs
+ASK = ("Thimble Notes", "https://thimble.example.com/blog", "I would sew the skirt and write it up.", "aline", {"length": 60, "evil key": 1, "x": {"y": 1}})
+as_user(None)
+assert denied("kit_apply", *ASK) and denied("my_kits") and denied("kit_end", "x") and denied("kit_use", "x") and denied("admin_kits") and denied("admin_kit", "x", "yes") and denied("my_passes")
+as_user(ana)
+for i, v in ((0, ""), (1, "javascript:alert(1)"), (1, "https://a b.com"), (1, "http://thimble.example.com"), (2, "hi"), (3, "custom"), (3, "nope")):
+    bad(call("kit_apply", *[v if k == i else g for k, g in enumerate(ASK)]), (i, v))
+kit = ok(call("kit_apply", *ASK))["kit"]
+assert kit["status"] == "asked" and kit["code"] == "" and kit["opts"] == {"length": 60}, "no code before an admin says yes"
+assert denied("admin_kit", kit["id"], "yes")
+bad(call("kit_page", ""), "an empty code opens nothing")
+as_user(admin)
+assert call("admin_kits")["kits"][0]["who"] == "ana@example.com"
+code = ok(call("admin_kit", kit["id"], "yes"))["kit"]["code"]
+assert len(code) == 14 and len(set(M["Kits"]._new_code() for _ in range(300))) == 300
+bad(call("admin_kit", kit["id"], "no"), "decided once")
+as_user(None)
+page = ok(call("kit_page", code.lower().replace("-", " ")))["kit"]
+assert page["blog"] == "Thimble Notes" and set(page) == {"code", "blog", "url", "pattern", "opts", "full", "mine", "used", "left"}
+assert "Ana" not in json.dumps(page) and "ana@" not in json.dumps(page) and "118" not in json.dumps(page), "a reader learns nothing about the blogger"
+bad(call("kit_page", "AAAA-BBBB-CCCC"))
+for _ in range(20):
+    call("kit_page", "AAAA-BBBB-CCCC")
+assert "lot of codes" in bad(call("kit_page", code))["error"], "guessing is slowed down"
+as_user(ana)
+bad(call("kit_use", code), "not their own code")
+assert call("my_kits")["kits"][0]["used"] == 0 and call("my_kits")["kits"][0]["left"] == 1
+as_user(bob)
+assert call("my_kits")["kits"] == []
+bad(call("kit_end", kit["id"]))
+ok(call("kit_use", code)), ok(call("kit_use", code))
+assert T.kits.get(code=code)["used"] == 1 and len(T.kit_uses.search()) == 1, "one account counts once"
+assert call("my_passes")["patterns"] == ["aline"]
+# the free file, with payments on
+anvil.secrets.SECRETS["stripe_secret_key"] = "sk_test_abc123"
+as_user(late)
+ok(call("kit_use", code))
+ok(call("save_project", proj("p0a11ce0001", pattern="aline", opts={}))), ok(call("save_project", proj("p0a11ce0002")))
+bad(call("copy_shop_pdf", SHEET, "x", "p0a11ce0002"), "another pattern"), bad(call("copy_shop_pdf", SHEET, "x", "pabcdef0123"), "somebody else's garment"), bad(call("copy_shop_pdf", SHEET, "x"))
+bad(call("copy_shop_pdf", {"sheet": "a0", "pages": []}, "x", "p0a11ce0001"))
+assert T.kit_uses.get(user=late)["left"] == 1, "a file that failed isn't counted"
+assert anvil.server.call("copy_shop_pdf", SHEET, "x", "p0a11ce0001").get_bytes().startswith(b"%PDF-")
+bad(call("copy_shop_pdf", SHEET, "x", "p0a11ce0001"), "one free file")
+del anvil.secrets.SECRETS["stripe_secret_key"]
+T.kits.get(code=code)["cap"] = 2
+full = person("full@example.com")
+as_user(full)
+bad(call("kit_use", code), "the cap holds")
+assert ok(call("kit_page", code))["kit"]["full"] is True
+as_user(ana)
+assert ok(call("kit_end", kit["id"]))["kit"]["status"] == "ended"
+as_user(full)
+bad(call("kit_page", code)), bad(call("kit_use", code))
+as_user(admin)
+bad(call("admin_kit", kit["id"], "yes"), "an ended code stays ended")
 
 print("ALL OK (%d server functions)" % len(anvil.server.CALLABLES))

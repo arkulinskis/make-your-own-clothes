@@ -11,6 +11,7 @@ import zlib
 import anvil
 import anvil.server
 
+from . import Kits
 from . import Lifetime
 from . import common as C
 
@@ -95,16 +96,22 @@ def build(doc):
 
 
 @anvil.server.callable(require_user=True)
-def copy_shop_pdf(doc, name="pattern"):
-    """The PDF as a file, or {ok: False, error}. Lifetime access (free for everyone while payments are off)."""
+def copy_shop_pdf(doc, name="pattern", pid=None):
+    """The PDF as a file, or {ok: False, error}. Lifetime access (free for everyone while payments are off), or one
+    file from a blog's reader code (Kits.py): it is counted only once the file has been made."""
     me = C.require_user()
+    pass_ = None
     if not Lifetime.unlocked(me):
-        return C.fail(Lifetime.LOCKED_MESSAGE)
+        pass_ = Kits.pass_for(me, pid)
+        if pass_ is None:
+            return C.fail(Lifetime.LOCKED_MESSAGE)
     if C.rate_limited("copy_shop", 60, 3600):
         return C.fail("That's a lot of files in one hour. Please try again a little later.")
     try:
         data = build(doc)
     except (ValueError, TypeError, KeyError, IndexError):
         return C.fail("This pattern couldn't be laid out on that sheet. Try another size, or the SVG file.")
+    if pass_ is not None and not Kits.spend(pass_):
+        return C.fail(Lifetime.LOCKED_MESSAGE)
     safe = re.sub(r"[^A-Za-z0-9 _-]+", "", C.text(name, 60)).strip().replace(" ", "-") or "pattern"
     return anvil.BlobMedia("application/pdf", data, name="%s-%s.pdf" % (safe, doc["sheet"]))

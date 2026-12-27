@@ -5,7 +5,7 @@ from anvil.tables import app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import DemoData, Feedback, Projects, Tailors
+from . import DemoData, Feedback, Kits, Projects, Proofs, Tailors
 
 
 @anvil.server.callable(require_user=True)
@@ -14,7 +14,7 @@ def admin_overview():
     return {"users": len([u for u in app_tables.users.search() if not u["is_demo"]]),
             "admins": len(app_tables.users.search(is_admin=True)),
             "feedback_new": Feedback.new_count(),
-            "projects": Projects.counts(), "tailors": Tailors.counts(),
+            "projects": Projects.counts(), "tailors": Tailors.counts(), "proofs": Proofs.waiting(), "kits": Kits.waiting(),
             "demo": {"state": DemoData.state(), "counts": DemoData.counts()}}
 
 
