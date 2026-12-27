@@ -1501,10 +1501,64 @@ a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--
 }
 @media (max-width: 560px) { .als { grid-template-columns: minmax(0, 1fr); gap: 16px; } .als-strip { max-width: 300px; } .alr { grid-template-columns: minmax(0, 1fr); } .alr-in { grid-column: 1; } }
 
+/* ---------- what to buy (#buy, the Studio's lay plan) ---------- */
+.buy-grid { display: grid; grid-template-columns: minmax(220px, 3fr) minmax(300px, 5fr) minmax(220px, 4fr); gap: 44px; align-items: start; }
+.buy-big { margin: 0 0 4px; font: 400 2.6rem/1.05 var(--font-display); color: var(--c-ink); }
+.anvil-role-buy-other { font: 600 1.1rem var(--font-body); }
+.buy-ask { margin: 14px 0 20px; }
+.buy-more { margin-top: 10px; border-top: 1px solid var(--c-line); } .buy-more[open] { padding-bottom: 12px; border-bottom: 1px solid var(--c-line); }
+.buy-more summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.buy-nums { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 18px; margin: 10px 0; }
+.buy-nums label { display: grid; gap: 4px; font-weight: 600; font-size: .95rem; align-content: end; }
+.buy-nums input { min-height: 44px; width: 100%; font: 600 1rem var(--font-body); color: var(--c-ink); background: var(--c-surface); border: 2px solid var(--c-rule); border-radius: var(--radius-sm); padding: 6px 10px; }
+.anvil-role-buy-list { margin: 6px 0 16px; }
+.buy-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 12px; padding: 11px 0; border-top: 1px solid var(--c-line); cursor: pointer; align-items: baseline; }
+.buy-row input { width: 22px; height: 22px; accent-color: var(--c-red); align-self: start; }
+.buy-n { font-weight: 700; color: var(--c-ink); } .anvil-role-buy-w { font-weight: 400; font-size: .92rem; line-height: 1.45; }
+.anvil-role-buy-q { font-weight: 700; color: var(--c-ink); text-align: right; }
+.buy-row:has(input:checked) .buy-n, .buy-row:has(input:checked) .anvil-role-buy-q { text-decoration: line-through; text-decoration-thickness: 1px; }
+.buy-go { margin-top: 20px; }
+.buy-lay svg { width: 100%; height: auto; max-height: 86vh; display: block; }
+@media (max-width: 1100px) { .buy-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .buy-lay { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .buy-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+@media (max-width: 460px) { .buy-row { grid-template-columns: 26px minmax(0, 1fr); } .anvil-role-buy-q { grid-column: 2; text-align: left; } }
+
 /* ---------- plain printed sheets (MY.printSheet) ---------- */
 #my-print.my-sheet { font: 11pt/1.45 Georgia, serif; color: #111; --c-ink: #111; --c-red: #111; --c-good: #111; --c-tissue: #fff; --c-surface: #fff; --c-rule: #111; --c-line: #999; }
 #my-print.my-sheet h1 { font: 700 18pt Georgia, serif; margin: 0 0 6pt; color: #111; } #my-print.my-sheet h2 { font: 700 13pt Georgia, serif; margin: 12pt 0 4pt; color: #111; }
 #my-print.my-sheet p, #my-print.my-sheet li { color: #111; margin: 0 0 4pt; }
 #my-print.my-sheet .pr-art svg { height: 9cm; width: auto; display: block; margin: 0 auto; }
 #my-print.my-sheet section { break-inside: avoid; } #my-print.my-sheet table { border-collapse: collapse; } #my-print.my-sheet td { border-bottom: .5pt solid #999; padding: 2pt 18pt 2pt 0; }
-#my-print.my-sheet td:nth-child(2) { font-weight: 700; }
+#my-print.my-sheet td:nth-child(2) { font-weight: 700; } #my-print.my-sheet .pr-buy td:nth-child(2) { font-weight: 400; } #my-print.my-sheet .pr-buy td:nth-child(3) { font-weight: 700; white-space: nowrap; }
+
+/* ---------- close-ups of the hard steps (my-closeup.js) ---------- */
+/* a printed diagram: the same pale paper in light and dark */
+.cu-svg { --c-surface: #fffaf0; --c-ink: #241d18; display: block; width: 100%; height: auto; background: var(--c-surface); --cu-right: #7b93b5; --cu-wrong: #dbe4ef; --cu-ink: var(--c-ink); --cu-out: #22314a; --cu-cap: #14202f; }
+.cu-svg path, .cu-svg ellipse, .cu-svg circle { vector-effect: none; }
+.cu-r, .cu-r2, .cu-band2 { fill: var(--cu-right); stroke: var(--cu-out); stroke-width: 1.1; stroke-linejoin: round; } .cu-r2 { fill: #6a83a7; } .cu-band2 { fill: #d9a441; } .cu-band3 { fill: #f0dcae; stroke: var(--cu-out); stroke-width: 1.1; }
+.cu-w, .cu-w2 { fill: var(--cu-wrong); stroke: var(--cu-out); stroke-width: 1.1; stroke-linejoin: round; } .cu-w2 { fill: #c3d1e3; }
+.cu-l { fill: url(#cuStripe); stroke: var(--cu-out); stroke-width: 1.1; } .cu-lb { fill: #f0dcae; } .cu-ls { stroke: #d2ac5c; stroke-width: 1.4; }
+.cu-i { fill: #fff; fill-opacity: .7; stroke: var(--cu-out); stroke-width: .8; stroke-dasharray: 1.5 2; }
+.cu-hole { fill: var(--c-surface); stroke: var(--cu-out); stroke-width: 1.1; } .cu-sl { fill: var(--cu-wrong); stroke: var(--cu-out); stroke-width: 1.1; }
+.cu-band { fill: none; stroke: #d9a441; stroke-width: 9; } .cu-ring { fill: #d9a441; stroke: none; } .cu-ring2 { fill: var(--c-surface); stroke: var(--cu-out); stroke-width: 1; }
+.cu-f { fill: none; stroke: var(--cu-out); stroke-width: 1.3; stroke-dasharray: 11 4; } .cu-k { fill: none; stroke: var(--cu-cap); stroke-width: 1.3; stroke-dasharray: 2 3; }
+.cu-o { fill: none; stroke: var(--cu-cap); stroke-width: 1.7; stroke-dasharray: 5 3; } .cu-s { fill: none; stroke: #b3201c; stroke-width: 2.8; stroke-dasharray: 7 3.5; }
+.cu-draw { fill: none; stroke: #fff; stroke-width: 9; }
+.cu-play .cu-draw { stroke-dasharray: 100; stroke-dashoffset: 100; animation: cuDraw 1.9s .25s ease-in-out forwards; } @keyframes cuDraw { to { stroke-dashoffset: 0; } }
+.cu-xb, .cu-x, .cu-y, .cu-z { fill: none; stroke-linecap: round; stroke-linejoin: round; } .cu-xb { stroke: #22314a; stroke-width: 10; } .cu-x { stroke: #7b93b5; stroke-width: 7.6; } .cu-y { stroke: #d9a441; stroke-width: 7.6; } .cu-z { stroke: #f0dcae; stroke-width: 7.6; }
+.cu-xs { stroke: #b3201c; stroke-width: 3; stroke-linecap: round; } .cu-xo { stroke: var(--cu-ink); stroke-width: 2; stroke-dasharray: 4 3; }
+.cu-a { fill: none; stroke: var(--cu-ink); stroke-width: 1.8; } .cu-ah { fill: var(--cu-ink); } .cu-n { fill: #b3201c; stroke: #fff; stroke-width: 1; }
+.cu-c { fill: none; stroke: var(--cu-cap); stroke-width: 2.2; } .cu-p { stroke: #4a4a4a; stroke-width: 1.8; fill: none; } .cu-ph { fill: #d9a441; stroke: var(--cu-out); stroke-width: .8; }
+.cu-th { fill: none; stroke: #b3201c; stroke-width: 1.8; } .cu-e2 { fill: none; stroke: var(--cu-out); stroke-width: 1.6; } .cu-tape { fill: #fff; stroke: var(--cu-out); stroke-width: 1; }
+.cu-coil { fill: #fff; stroke: var(--cu-out); stroke-width: 2.4; } .cu-coil2 { fill: none; stroke: var(--cu-out); stroke-width: 6; stroke-dasharray: 2 1.6; } .cu-pull { fill: #d9a441; stroke: var(--cu-out); }
+.cu-elastic { fill: none; stroke: #d9a441; stroke-width: 14; stroke-opacity: .9; } .cu-roll { fill: #6a83a7; stroke: var(--cu-out); stroke-width: 1.2; }
+.cu-btn, .cu-btnx { fill: #d9a441; stroke: var(--cu-out); stroke-width: 1.4; } .cu-match { stroke: #8a5a2b; stroke-width: 5; stroke-linecap: round; } .cu-shank { stroke: #b3201c; stroke-width: 11; }
+.cu-sat { stroke: #b3201c; stroke-width: 7; stroke-dasharray: 1.3 .9; } .cu-sat2 { stroke: #b3201c; stroke-width: 5; }
+.cu-t { font: 600 10.5px var(--font-body); fill: var(--cu-ink); paint-order: stroke; stroke: var(--c-surface); stroke-width: 3px; stroke-linejoin: round; }
+.bk-close { margin: 14px 0; border-top: 1px solid var(--c-line); padding-top: 14px; }
+.cu { max-width: 620px; } .cu-frame { border: 2px solid var(--c-rule); }
+.cu-key { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 8px 0; font-size: .85rem; color: var(--c-ink); } .cu-key i { display: inline-block; width: 20px; height: 12px; border: 1px solid #22314a; margin-right: 6px; vertical-align: -1px; }
+.cu-key .r { background: #7b93b5; } .cu-key .w { background: #dbe4ef; } .cu-key .s, .cu-key .o { height: 0; border: 0; border-top: 3px dashed #b3201c; vertical-align: 4px; } .cu-key .o { border-top: 2px dashed var(--c-ink); }
+.cu-cap { min-height: 4.6em; margin-bottom: 10px; } .anvil-role-cu-n1 { font-weight: 700; color: var(--c-red); } .anvil-role-cu-text { color: var(--c-ink); line-height: 1.55; }
+@media (prefers-reduced-motion: reduce) { .cu-play .cu-draw { animation: none; stroke-dashoffset: 0; } }
+@media print { .bk-close { display: none; } }

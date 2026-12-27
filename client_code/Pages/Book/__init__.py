@@ -1,3 +1,5 @@
+import json
+
 from anvil import *
 import anvil.js
 from anvil.js import window
@@ -62,6 +64,7 @@ class Book(BookTemplate):
                         "settings": my.to_py(my.jget(st, "settings", [])) or [], "seam_step": my.jget(st, "seamStep", None) if my.jget(st, "seamStep", None) is not None else None,
                         "diagram": str(M.stepDiagram(self.dr, my.jget(st, "seams", []))) if my.jget(st, "diagram", False) else "",
                         "lay": str(M.layoutSvg(b.layout, look)) if my.jget(st, "layout", False) else "",
+                        "closeups": json.loads(M.closeupsFor(str(self.p.get("pattern")), str(st.id)[4:], my.jget(self.dr, "o", None))) if str(st.id).startswith("sew-") else [],
                         "done": str(st.id) in done, "on": False, "mine": self.mine}
                 self._steps[item["id"]] = item
                 steps.append(item)

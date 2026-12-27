@@ -160,16 +160,10 @@
         <div class="st-laygrid" anvil:name="lay_part">
           <div class="ui-card st-lay"><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="lay_svg"></anvil-component></div>
           <div class="ui-stack">
-            <div class="ui-card"><div class="eyebrow">Buy</div>
-              <anvil-component type="Label" name="buy_big" prop:role='["st-big"]'></anvil-component>
-              <anvil-component type="Label" name="buy_note" prop:role='["fine-print"]'></anvil-component>
-              <anvil-component type="Label" name="lay_error" prop:role='["msg-error"]' prop:text="A piece is wider than this cloth: choose a wider cloth or the single-layer layout."></anvil-component></div>
-            <div class="ui-card ui-stack">
-              <div class="st-opt"><label>Cloth width</label><anvil-component type="RepeatingPanel" name="lw_chips" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
-              <div class="st-opt"><label>Layout</label><anvil-component type="RepeatingPanel" name="lm_chips" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
-              <anvil-component type="Label" name="lay_note" prop:role='["fine-print"]'></anvil-component>
-            </div>
-            <div class="ui-card ui-stack"><div class="eyebrow">Print the pattern</div>
+            <div class="ui-card"><h3>What to buy</h3>
+              <anvil-component type="Make_Your_Own_Clothes.Components.Buying" name="buying"></anvil-component>
+              <anvil-component type="Label" name="lay_note" prop:role='["fine-print"]'></anvil-component></div>
+            <div class="ui-card ui-stack"><h3>Print the pattern</h3>
               <div class="st-opt"><label>Paper</label><anvil-component type="RepeatingPanel" name="pp_chips" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
               <anvil-component type="Label" name="print_note" prop:role='["fine-print"]'></anvil-component>
               <div class="ui-row">

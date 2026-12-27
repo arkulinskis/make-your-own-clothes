@@ -174,7 +174,53 @@
     if (!pc.grain) return 0;
     var g = pc.grain; return Math.PI / 2 - Math.atan2(g[3] - g[1], g[2] - g[0]);
   }
-  /* items: [{poly, w, h, fold: bool, id, label, mirror}] -> placements with x, y. width in cm. */
+  /* Each piece as the cloth sees it: for every half centimetre across, where the piece starts and ends. Pieces then nest
+     into each other's curves (a sleeve cap into an armhole) instead of into boxes. GAP is the room left for the shears. */
+  var STEP = 0.5, GAP = 0.6;
+  function profile(poly, w) {
+    var n = Math.ceil((w + GAP) / STEP), top = new Float32Array(n).fill(1e9), bot = new Float32Array(n).fill(-1e9);
+    for (var i = 0; i < poly.length; i++) {
+      var p = poly[i], q = poly[(i + 1) % poly.length], x0 = Math.min(p.x, q.x), x1 = Math.max(p.x, q.x);
+      for (var k = Math.max(0, Math.floor((x0 - GAP) / STEP)); k < n && k * STEP <= x1 + GAP; k++) {   // widened by the gap, so sloping edges keep their distance too
+        var l = Math.max(x0, k * STEP - GAP), r = Math.min(x1, (k + 1) * STEP + GAP); if (l > r) continue;
+        [l, r].forEach(function (x) { var y = Math.abs(q.x - p.x) < 1e-9 ? null : p.y + (q.y - p.y) * (x - p.x) / (q.x - p.x); (y == null ? [p.y, q.y] : [y]).forEach(function (v) { if (v < top[k]) top[k] = v; if (v > bot[k]) bot[k] = v; }); });
+      }
+    }
+    for (var j = 0; j < n; j++) if (top[j] > 1e8) { top[j] = 0; bot[j] = 0; }
+    return { n: n, top: top, bot: bot };
+  }
+  /* the ways a piece may lie: as drafted; head to foot when the cloth has no direction. On the fold it stays on the fold, turned over. */
+  function waysOf(it, turnable, double) {
+    var ways = [{ poly: it.poly, up: true }], flipY = function (p) { return P(p.x, it.h - p.y); }, flipX = function (p) { return P(it.w - p.x, p.y); };
+    if (it.mirror) ways[0].poly = it.poly.map(flipX).reverse();
+    if (turnable) ways.push({ poly: ways[0].poly.map(it.fold ? flipY : function (p) { return flipY(flipX(p)); }), up: false });
+    if (double && !it.fold) ways.slice().forEach(function (w) { ways.push({ poly: w.poly.map(flipX), up: w.up }); });   // cut through both layers: the pair is the same either way round
+    ways.forEach(function (w) { w.pf = profile(w.poly, it.w); });
+    return ways;
+  }
+  function nest(items, width, repeat) {
+    var bins = Math.floor(width / STEP + 1e-6), sky = new Float32Array(bins), out = [], len = 0;
+    items.forEach(function (it) {
+      var best = null;
+      it.ways.forEach(function (w) {
+        var own = Math.ceil(it.w / STEP - 1e-6), n; if (own > bins) return;
+        for (var x = 0; x <= bins - own; x++) {
+          if (it.fold && x) break;
+          n = Math.min(w.pf.n, bins - x);   // the shears' room counts against a neighbour, not against the selvedge
+          var y = 0; for (var k = 0; k < n; k++) { var v = sky[x + k] - w.pf.top[k]; if (v > y) y = v; }
+          if (repeat && it.match) y = Math.ceil((y - it.y0) / repeat - 1e-6) * repeat + it.y0;   // the same draft height lands on the same row of the print
+          if (y < 0) y += repeat;
+          if (!best || y + it.h < best.y + it.h - 1e-6) best = { x: x, y: y, w: w, n: n };
+        }
+      });
+      if (!best) { var m = 0; for (var q = 0; q < bins; q++) m = Math.max(m, sky[q]); best = { x: 0, y: m, w: it.ways[0], n: bins, over: true }; }
+      for (var k2 = 0; k2 < best.n && best.x + k2 < bins; k2++) sky[best.x + k2] = Math.max(sky[best.x + k2], best.y + best.w.pf.bot[k2] + GAP);
+      out.push({ item: Object.assign({}, it, { poly: best.w.poly, up: best.w.up, ways: null }), x: best.x * STEP, y: best.y, over: !!best.over });
+      len = Math.max(len, best.y + it.h);
+    });
+    return { placed: out, length: len };
+  }
+  /* paper, not cloth: whole boxes, side by side. items: [{poly, w, h, fold: bool, id, label, mirror}] -> placements with x, y. width in cm. */
   function skyline(items, width, step) {
     step = step || 0.5;
     var bins = Math.ceil(width / step), sky = new Float32Array(bins), out = [];
@@ -202,38 +248,50 @@
       if (fx != null && Math.abs(fx - b.x1) < Math.abs(fx - b.x0)) { poly = poly.map(function (p) { return P(-p.x, p.y); }); b = G.bbox(poly); foldAtLeft = false; }
     }
     poly = poly.map(function (p) { return P(p.x - b.x0, p.y - b.y0); });
-    return { poly: poly, w: b.w, h: b.h, fold: !!pc.fold, id: pc.id, label: pc.name, ang: ang, flipped: !foldAtLeft, pc: pc };
+    return { poly: poly, w: b.w, h: b.h, y0: b.y0, fold: !!pc.fold, id: pc.id, label: pc.name, ang: ang, flipped: !foldAtLeft, pc: pc };
   }
-  /* cutting layout. mode: 'folded' (selvedges together, lengthwise fold) or 'open' (single layer) or 'auto' */
-  MY.layout = function (dr, width, mode, sa, nap) {
-    width = width || 150;
+  /* The cutting layout. mode: 'folded' (selvedges together, lengthwise fold), 'open' (single layer) or 'auto'.
+     nap: a pile or a one-way print, so no piece is turned head to foot. o.repeat: height of the print's repeat in cm;
+     o.edge: selvedge left unused on each side; o.what: 'cloth' (default), 'lining' or 'fuse'. */
+  MY.layout = function (dr, width, mode, sa, nap, o) {
+    width = width || 150; o = o || {};
+    var what = o.what || 'cloth', edge = o.edge == null ? 1.5 : o.edge, repeat = +o.repeat || 0, usable = width - edge * 2;
     function build(md) {
-      var items = [];
+      var items = [], W = md === 'folded' ? usable / 2 : usable;
       dr.pieces.forEach(function (pc) {
+        var n = MY.pieceUse(pc)[what], it, k; if (!n) return;
+        var half = n % 1; n = Math.ceil(n);
         if (md === 'folded') {
-          var it = prepare(pc, sa);
-          var copies = pc.fold && pc.pair ? 2 : 1;
-          for (var c = 0; c < copies; c++) items.push(Object.assign({}, it, { note: pc.fold ? 'on the fold' : pc.pair ? 'both layers = a pair' : 'both layers' }));
+          it = prepare(pc, sa);
+          var copies = pc.fold ? n : Math.ceil(n / 2);
+          for (k = 0; k < copies; k++) items.push(Object.assign({}, it, { note: pc.fold ? 'on the fold' : pc.pair ? 'both layers = a pair' : n === 1 ? 'one layer only' : 'both layers' }));
         } else {
-          var full = MY.unfold(pc), it2 = prepare(full, sa);
-          var n = pc.pair ? 2 : (pc.cut || 1);
-          for (var k = 0; k < n; k++) items.push(Object.assign({}, it2, { fold: false, mirror: k % 2 === 1, note: k % 2 === 1 ? 'turned over (mirror)' : '' }));
+          it = prepare(MY.unfold(pc), sa);
+          for (k = 0; k < n; k++) items.push(Object.assign({}, it, { fold: false, mirror: pc.pair && k % 2 === 1, note: pc.pair && k % 2 === 1 ? 'turned over (mirror)' : '' }));
         }
+        if (half) items.slice(-1)[0].note = 'half its width';
       });
-      items.sort(function (a, b) { return (b.fold - a.fold) || (b.h * b.w - a.h * a.w); });
-      var W = md === 'folded' ? width / 2 : width;
-      var r = skyline(items, W);
-      return { mode: md, width: W, fabricWidth: width, placed: r.placed, length: r.length + 4, fits: r.placed.every(function (p) { return !p.over; }) };
+      items.forEach(function (it) { it.match = it.pc.in3d !== false; it.ways = waysOf(it, !nap && !(repeat && it.match), md === 'folded'); it.area = Math.abs(G.area(it.poly)); });
+      var orders = [function (a, b) { return b.area - a.area; }, function (a, b) { return b.h - a.h || b.w - a.w; }, function (a, b) { return b.w - a.w || b.h - a.h; }, function (a, b) { return b.w * b.h - a.w * a.h; }], best = null;
+      orders.forEach(function (f, i) {
+        [true, false].forEach(function (foldFirst) {
+          if (!foldFirst && md !== 'folded') return;
+          var r = nest(items.slice().sort(function (a, b) { return (foldFirst ? b.fold - a.fold : 0) || f(a, b); }), W, repeat);
+          if (!best || r.length < best.length - 0.01) best = r;
+        });
+      });
+      return { mode: md, width: W, fabricWidth: width, edge: edge, repeat: repeat, oneWay: !!nap, placed: best.placed, length: best.length, fits: best.placed.every(function (p) { return !p.over; }) };
     }
     if (mode === 'folded' || mode === 'open') return build(mode);
     var a = build('folded'), b = build('open');
     if (!a.fits) return b;
-    return a.length <= b.length * 1.08 ? a : b;
+    return !b.fits || a.length <= b.length * 1.08 ? a : b;
   };
-  MY.buyLength = function (lay, fabric) {
-    var shrink = fabric ? fabric.shrink[1] : 3;
-    var cm = lay.length * (1 + shrink / 100) + 10;
-    return { cm: cm, shrink: shrink, metres: Math.ceil(cm / 10) / 10 };
+  /* what to buy: cloth that loses 5 % in the wash has to start at length / 0.95, and both cut ends need straightening */
+  MY.buyLength = function (lay, fabric, shrink) {
+    if (shrink == null) shrink = fabric ? fabric.shrink[1] : 3;
+    var cm = (lay.length + 10) / (1 - shrink / 100);
+    return { cm: cm, shrink: shrink, metres: Math.ceil(cm / 10 - 1e-6) / 10 };
   };
   MY.layoutSvg = function (lay, cloth, o) {
     o = o || {};
@@ -246,7 +304,7 @@
     s += '<rect x="0" y="0" width="' + W + '" height="' + H + '" fill="none" stroke="currentColor" stroke-width=".25"/>';
     if (lay.mode === 'folded') s += '<line x1="0" y1="0" x2="0" y2="' + H + '" stroke="var(--c-oxblood)" stroke-width=".7" stroke-dasharray="3 1 .6 1"/>';
     lay.placed.forEach(function (pl) {
-      var it = pl.item, poly = it.poly.map(function (p) { return P((it.mirror ? it.w - p.x : p.x) + pl.x, p.y + pl.y); });
+      var it = pl.item, poly = it.poly.map(function (p) { return P(p.x + pl.x, p.y + pl.y); });
       s += '<path d="' + MY.polyD(poly) + '" fill="var(--c-surface)" fill-opacity=".86" stroke="' + (pl.over ? 'var(--c-bad)' : 'var(--c-brand)') + '" stroke-width=".35"/>';
       var fs = MY.clamp(Math.min(it.w, it.h) / 7, 1.6, 3.2);
       // a long name on a narrow piece reads down the piece, below the grain arrow, instead of running over its neighbours
@@ -258,10 +316,11 @@
       var noteFs = note ? Math.min(Math.max(fs * 0.62, 1.1), room / (note.length * 0.52)) : 0;
       s += '<text x="' + f2(cx) + '" y="' + f2(cy) + '"' + turn + ' font-size="' + f2(fs) + '" font-family="Georgia, serif" font-weight="700" text-anchor="middle" fill="currentColor">' + esc(it.label) + '</text>';
       if (note) s += '<text x="' + f2(cx) + '" y="' + f2(cy + fs * 1.1) + '"' + turn + ' font-size="' + f2(noteFs) + '" text-anchor="middle" fill="currentColor" opacity=".75">' + esc(note) + '</text>';
-      s += '<line x1="' + f2(pl.x + it.w / 2) + '" y1="' + f2(pl.y + 2) + '" x2="' + f2(pl.x + it.w / 2) + '" y2="' + f2(pl.y + Math.min(9, it.h / 3)) + '" stroke="currentColor" stroke-width=".25" marker-end="url(#myArrow)"/>';
+      var ya = pl.y + 2, yb2 = pl.y + Math.min(9, it.h / 3); if (it.up === false) { var yt = ya; ya = yb2; yb2 = yt; }   // the arrow points to the hem
+      s += '<line x1="' + f2(pl.x + it.w / 2) + '" y1="' + f2(ya) + '" x2="' + f2(pl.x + it.w / 2) + '" y2="' + f2(yb2) + '" stroke="currentColor" stroke-width=".25" marker-end="url(#myArrow)"/>';
     });
     for (var y = 10; y < H; y += 10) s += '<line x1="' + (W - 1.5) + '" y1="' + y + '" x2="' + W + '" y2="' + y + '" stroke="currentColor" stroke-width=".18"/>' + (y % 50 === 0 ? '<text x="' + (W - 2) + '" y="' + (y + 1) + '" font-size="2.4" text-anchor="end" fill="currentColor">' + y + '</text>' : '');
-    s += '<text x="' + (W / 2) + '" y="' + (-0.4) + '" font-size="2.2" text-anchor="middle" fill="currentColor">' + (lay.mode === 'folded' ? 'fold  ←  ' + W + ' cm  →  selvedges' : 'selvedge to selvedge, ' + W + ' cm') + '</text>';
+    s += '<text x="' + (W / 2) + '" y="' + (-0.4) + '" font-size="2.2" text-anchor="middle" fill="currentColor">' + (lay.mode === 'folded' ? 'fold  ←  ' + MY.round(W, 1) + ' cm  →  selvedges' : 'between the selvedges, ' + MY.round(W, 1) + ' cm') + '</text>';
     return s + '</svg>';
   };
 

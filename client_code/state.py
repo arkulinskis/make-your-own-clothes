@@ -87,6 +87,13 @@ def set_theme(value):
     window.UI.setTheme(value)
 
 
+def copy_text(text, done="Copied."):
+    if window.MY.copyText(text):
+        toast(done, "ok")
+    else:
+        toast("This browser didn't let the page copy. Select the text and copy it yourself.", "error")
+
+
 def plural(n, one, many=None):
     return "%d %s" % (n, one if n == 1 else (many or one + "s"))
 

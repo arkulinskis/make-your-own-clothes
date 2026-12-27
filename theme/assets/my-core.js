@@ -31,7 +31,11 @@
   };
   MY.meters = function (cm) {
     var m = Math.ceil(cm / 10) / 10;
-    return MY.units() === 'in' ? MY.round(cm / 91.44 + 0.049, 1) + ' yd' : m.toFixed(1) + ' m';
+    return MY.units() === 'in' ? MY.yards(cm) : m.toFixed(1) + ' m';
+  };
+  MY.yards = function (cm) {   // the way shops cut it: up to the next eighth of a yard
+    var e = Math.ceil(cm / 91.44 * 8 - 1e-6), w = Math.floor(e / 8), r = e % 8, f = ['', '1/8', '1/4', '3/8', '1/2', '5/8', '3/4', '7/8'][r];
+    return ((w || '') + (w && f ? ' ' : '') + f || '0') + ' yd';
   };
   MY.meter = function (n, max) {
     var s = '<span class="my-meter" role="img" aria-label="' + n + ' of ' + (max || 5) + '">';

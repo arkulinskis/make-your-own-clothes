@@ -1,0 +1,40 @@
+---
+custom_component: true
+properties: []
+events:
+  - name: plan
+    parameters:
+      - name: svg
+toolbox_item:
+  title: What to buy
+  group: Make Your Own Clothes
+help_text: |
+  How much cloth and which haberdashery a garment takes, from its real cutting layout (theme/assets/my-buy.js).
+  load(pr_js). Raises plan(svg) with the drawn layout each time it changes. The choices are kept in this browser.
+---
+<div class="buy">
+  <div class="buy-sum" aria-live="polite">
+    <p class="buy-big"><anvil-component type="Label" name="big" prop:role='["inline"]'></anvil-component> <anvil-component type="Label" name="other" prop:role='["buy-other"]'></anvil-component></p>
+    <anvil-component type="Label" name="how" prop:role='["fine-print"]'></anvil-component>
+    <anvil-component type="Label" name="over" prop:role='["msg-error"]'></anvil-component>
+  </div>
+  <div class="buy-ask">
+    <div class="st-opt"><label anvil:name="w_label">Cloth width, cm</label><anvil-component type="RepeatingPanel" name="width_chips" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
+    <details class="buy-more" anvil:name="more"><summary>Prints, shrinkage and layout</summary>
+      <anvil-component type="CheckBox" name="oneway" prop:text="It has a one-way print or a pile"></anvil-component>
+      <div class="buy-nums">
+        <label>Another width, cm<input type="number" min="50" max="320" step="1" inputmode="decimal" anvil:name="own_width" anvil:on-dom:change="self.num_change"></label>
+        <label>The print repeats every, cm<input type="number" min="0" max="120" step="0.5" inputmode="decimal" anvil:name="repeat" anvil:on-dom:change="self.num_change"></label>
+        <label>Shrinks in the wash, %<input type="number" min="0" max="30" step="0.5" inputmode="decimal" anvil:name="shrink" anvil:on-dom:change="self.num_change"></label>
+      </div>
+      <p class="ui-hint">Not sure how much it shrinks? Cut a 20 cm square, wash and press it as you will wash the garment, and measure it: 19 cm left is 5%.</p>
+      <div class="st-opt"><label>Layout</label><anvil-component type="RepeatingPanel" name="mode_chips" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
+    </details>
+  </div>
+  <h3>Shopping list</h3>
+  <anvil-component type="RepeatingPanel" name="list_panel" prop:item_template="Make_Your_Own_Clothes.Items.BuyRow" prop:role='["buy-list"]'></anvil-component>
+  <div class="ui-row">
+    <anvil-component type="Button" name="copy_button" prop:text="Copy the list" prop:role='["btn", "btn-sm", "ic-copy"]'></anvil-component>
+    <anvil-component type="Button" name="print_button" prop:text="Print it" prop:role='["btn", "btn-sm", "ic-print"]'></anvil-component>
+  </div>
+</div>

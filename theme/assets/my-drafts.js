@@ -294,7 +294,7 @@
       var wbx = fpart + dw, wbxB = bpart + 1.6;
       var yP = t.yw + o.point, ySide = t.yw + 3;
       // front (wearer's left as drafted)
-      var f = new B('front', 'Front', { pair: true, half: 'L', support: true, place: { type: 'torso', theta: 0, y0: 'hps', v0: 0 }, note: 'Interface the whole front. Cut again in lining.' });
+      var f = new B('front', 'Front', { pair: true, half: 'L', support: true, place: { type: 'torso', theta: 0, y0: 'hps', v0: 0 }, note: 'Interface the whole front.' });
       var HP = P(t.HPSf.x + 0.8, 0.3), SP = P(t.SPf.x - 1.2, t.SPf.y + 0.2);
       var AF = P(SP.x - 2.2, SP.y + (t.UAf.y - SP.y) * 0.6), UA = P(t.qf - 0.5, t.UAf.y);
       f.at(HP.x, HP.y);
@@ -311,7 +311,7 @@
       f.line(-ov, yV, 'edge', { sa: 1 });
       var front = f.close('neckV', { sa: 1 }); f.grain(fpart * 0.75, t.yc - 4, fpart * 0.75, t.yw);
       // back (wearer's right as drafted), centre back seam
-      var bk = new B('back', 'Back', { pair: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 }, note: 'Cut 2 in outer cloth (or lining, as tailors do) and 2 in lining.' });
+      var bk = new B('back', 'Back', { pair: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 }, note: 'Tailors often cut the outer back in lining as well.' });
       var SPb = P(t.SPb.x - 1.2, t.SPb.y + 0.2);
       backTop(bk, { HPSb: t.HPSb, UAb: P(t.qb - 0.5, t.UAb.y), bnr: t.bnr }, t.HPSb.x + 0.8, SPb);
       bk.line(wbxB, t.yw, 'side').line(wbxB + 0.4, ySide, 'side');
@@ -748,7 +748,7 @@
       var ySide = curved ? yhem - 7 : yhem, ov = 1.75, px = o.pleat === 'none' ? 0 : -2;
       // ---- front (the wearer's left as drafted): centre front at x = 0, the button stand out to x = -ov
       var f = new B('front', 'Front', { pair: true, half: 'L', support: true, place: { type: 'torso', theta: 0, y0: 'hps', v0: 0 },
-        note: 'Cut 2. The wearer\'s left front folds back twice into its button stand; the right gets the buttonhole placket.' });
+        note: 'The wearer\'s left front folds back twice into its button stand; the right gets the buttonhole placket.' });
       f.at(-ov, t.fnd);
       f.line(0, t.fnd, 'neck');
       f.curve(t.fnw * 0.55, t.fnd, t.fnw - 0.1, t.fnd * 0.4, t.HPSf.x, t.HPSf.y, 'neck');
@@ -764,7 +764,7 @@
       var yy = t.bnr + 7.5, cA = cubicOf(t.SPb, P(t.SPb.x - 0.3, t.SPb.y + 2.5), P(t.ABb.x, t.ABb.y - 2.5), t.ABb);
       var sp = splitCubic(cA, cubicAt(cA, 'y', Math.min(yy, t.ABb.y - 1))), Y = sp[0][3];
       var yk = new B('yoke', 'Back yoke', { fold: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 },
-        note: 'Cut 2 on the fold: the outer yoke and the yoke lining. The back and both shoulders are sewn between them.' });
+        note: 'The outer yoke and the yoke lining. The back and both shoulders are sewn between them.' });
       yk.at(0, t.bnr);
       yk.curve(t.HPSb.x * 0.55, t.bnr, t.HPSb.x - 0.1, 0.9, t.HPSb.x, t.HPSb.y, 'neck');
       yk.line(t.SPb.x, t.SPb.y, 'shoulder');
@@ -772,7 +772,7 @@
       yk.line(0, Y.y, 'yoke');
       var yoke = yk.close('cb', { fold: true }); yk.grain(Y.x * 0.45, t.bnr + 1.5, Y.x * 0.45, Y.y - 1.5);
       var bk = new B('back', 'Back', { fold: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 },
-        note: px ? 'Cut 1 on the fold. Fold the 4 cm box pleat at the centre back and baste it before the yoke goes on.' : 'Cut 1 on the fold.' });
+        note: px ? 'Fold the 4 cm box pleat at the centre back and baste it before the yoke goes on.' : '' });
       bk.at(px, Y.y);
       bk.line(Y.x, Y.y, 'yoke', px ? { gather: Y.x / (Y.x - px) } : null);
       bk.curve(sp[1][1].x, sp[1][1].y, sp[1][2].x, sp[1][2].y, t.ABb.x, t.ABb.y, 'armhole');
@@ -790,7 +790,7 @@
       // ---- collar stand, collar, cuffs, plackets (sewn flat: no 3D)
       var halfNeck = MY.edgeLen(front, 'neck') + MY.edgeLen(yoke, 'neck'), sh = 3.2, rise = 1.4;
       var stand = fitLength(function (k) {
-        var L = halfNeck * k, s = new B('stand', 'Collar stand', { fold: true, in3d: false, note: 'Cut 2 on the fold; interface one. The buttonhole goes in the right-hand end.' });
+        var L = halfNeck * k, s = new B('stand', 'Collar stand', { fold: true, in3d: false, note: 'Interface one. The buttonhole goes in the right-hand end.' });
         s.at(0, 0).curve(L * 0.5, 0, L * 0.82, -0.25, L, -rise, 'neck');
         s.curve(L + 0.9, -rise - 0.5, L + 0.7, -rise - sh + 0.5, L - 0.9, -rise - sh + 0.3, 'end');
         s.curve(L * 0.8, -sh - 0.3 - rise * 0.6, L * 0.4, -sh, 0, -sh, 'top');
@@ -800,7 +800,7 @@
       var topLen = MY.edgeLen(stand, 'top'), fh = o.collar === 'spread' ? 4.2 : 4.5, tipX = { point: 2.6, spread: 0.6, button: 3 }[o.collar] || 2.6;
       var tipDrop = { point: 2.6, spread: 1.4, button: 2.8 }[o.collar] || 2.6;
       var collar = fitLength(function (k) {
-        var L = (topLen - 0.6) * k, c = new B('collar', 'Collar', { fold: true, in3d: false, note: 'Cut 2 on the fold; interface the upper collar.' + (o.collar === 'button' ? ' Buttonholes in both points.' : '') });
+        var L = (topLen - 0.6) * k, c = new B('collar', 'Collar', { fold: true, in3d: false, note: 'Interface the upper collar.' + (o.collar === 'button' ? ' Buttonholes in both points.' : '') });
         c.at(0, 0).curve(L * 0.5, 0, L * 0.85, 0.35, L, 0.9, 'stand');
         c.line(L + tipX, 0.9 + tipDrop, 'point');
         c.curve(L + tipX * 0.55, -fh + 0.4, L * 0.4, -fh, 0, -fh, 'fall');
@@ -808,7 +808,7 @@
         return pc;
       }, topLen - 0.6, 'stand');
       var cuffL = m.wrist + (o.cuff === 'double' ? 9 : 7), cuffH = o.cuff === 'double' ? cd * 2 : cd;
-      var cu = new B('cuff', 'Cuff', { cut: 4, in3d: false, note: o.cuff === 'double' ? 'Cut 4: 2 interfaced. It folds back on itself; buttonholes in both ends for cufflinks.' : 'Cut 4: 2 interfaced, 2 facings. One buttonhole, one button.' });
+      var cu = new B('cuff', 'Cuff', { cut: 4, in3d: false, note: o.cuff === 'double' ? '2 interfaced. It folds back on itself; buttonholes in both ends for cufflinks.' : '2 interfaced, 2 facings. One buttonhole, one button.' });
       cu.at(0, 0).line(cuffL, 0, 'sleeve');
       if (o.cuff === 'double') cu.line(cuffL, cuffH, 'end').line(0, cuffH, 'edge');
       else cu.line(cuffL, cuffH - 1.2, 'end').curve(cuffL, cuffH, cuffL - 0.1, cuffH, cuffL - 1.2, cuffH, 'end').line(1.2, cuffH, 'edge').curve(0.1, cuffH, 0, cuffH, 0, cuffH - 1.2, 'end');
@@ -908,7 +908,7 @@
       var yb = t.yw - 2 - (nb === 3 ? 7 : nb === 1 ? -2 : 0), yg = t.fnd + 3.2, lw = o.lapel;
       var G0 = P(t.fnw * 0.4, t.fnd * 0.62), Lp = P(-ov - lw * 0.62, yg - 1.2), Np = P(-ov - lw * 0.12, yg - 0.4);
       var f = new B('front', 'Front', { pair: true, half: 'L', support: true, place: { type: 'torso', theta: 0, y0: 'hps', v0: 0 },
-        note: 'Cut 2, and 2 in lining. Canvas or interface the whole front; tape the roll line from the top button to the neck.' });
+        note: 'Canvas or interface the whole front; tape the roll line from the top button to the neck.' });
       f.at(G0.x, G0.y);
       f.curve(G0.x + (t.HPSf.x - G0.x) * 0.5, G0.y * 0.7, t.HPSf.x - 0.2, t.HPSf.y + 0.8, t.HPSf.x, t.HPSf.y, 'neck');
       f.line(t.SPf.x, t.SPf.y, 'shoulder');
@@ -925,7 +925,7 @@
       var Wc = t.qf + t.qb, uB = function (xb) { return Wc - xb; };   // a back-block x as a distance round from the centre front
       var mir = function (p) { return P(uB(p.x), p.y); };
       var sd = new B('side', 'Side panel', { pair: true, half: 'L', support: true, place: { type: 'torso', theta: 0, y0: 'hps', v0: 0 },
-        note: 'Cut 2, and 2 in lining. The front edge joins the front, the back edge the back.' });
+        note: 'The front edge joins the front, the back edge the back.' });
       sd.at(Pf.x, Pf.y);
       sd.curve(sF[1][1].x, sF[1][1].y, sF[1][2].x, sF[1][2].y, t.UAf.x, t.UAf.y, 'armF');
       var b1 = mir(sB[1][2]), b2 = mir(sB[1][1]);
@@ -936,7 +936,7 @@
       var side = sd.close('front'); sd.grain((xfa + uB(xba)) / 2, t.yc + 3, (xfa + uB(xba)) / 2, yhem - 5);
       // ---- back (the wearer's right as drafted), centre back seam
       var bk = new B('back', 'Back', { pair: true, half: 'R', support: true, place: { type: 'torso', theta: 180, y0: 'hps', v0: 0 },
-        note: 'Cut 2, and 2 in lining (add 2 cm at the lining\'s centre back for an ease pleat).' });
+        note: 'Add 2 cm at the lining\'s centre back for an ease pleat.' });
       bk.at(0, t.bnr);
       bk.curve(t.HPSb.x * 0.55, t.bnr, t.HPSb.x - 0.1, 0.9, t.HPSb.x, t.HPSb.y, 'neck');
       bk.line(t.SPb.x, t.SPb.y, 'shoulder');
@@ -949,19 +949,19 @@
       // ---- sleeve: cap solved to the whole armhole (front + side panel + back), then split at the panel seams
       var ahF = MY.edgeLen(front, 'armhole'), ahSF = MY.edgeLen(side, 'armF'), ahSB = MY.edgeLen(side, 'armB'), ahB = MY.edgeLen(back, 'armhole');
       var sv = sleeve('sleeve', { f: ahF + ahSF, b: ahSB + ahB }, m, { bicepEase: ease * 0.4 + 5, capEase: 3, length: m.armLen + 1.5, hem: m.wrist + 13, hemSa: 4 });
-      sv.note = 'Cut 2, and 2 in lining. Ease the cap (3 cm) into the armhole with two rows of long stitches; four buttons at each cuff.';
+      sv.note = 'Ease the cap (3 cm) into the armhole with two rows of long stitches; four buttons at each cuff.';
       var k = sv.info.capLen / (ahF + ahSF + ahSB + ahB);
       splitEdgeAt(sv, 'capF', ahSF * k, 'capSF');
       splitEdgeAt(sv, 'capB', ahB * k, 'capBk');
       renameSegs(sv, 'capB', 'capSB'); renameSegs(sv, 'capBk', 'capB');
       // ---- collar, facing, pockets (sewn flat)
       var neckHalf = MY.edgeLen(front, 'neck') + MY.edgeLen(back, 'neck');
-      var col = new B('collar', 'Under collar', { fold: true, in3d: false, note: 'Cut 2 on the fold in melton (under collar) and 2 in the cloth (top collar, cut 3 mm bigger).' });
+      var col = new B('collar', 'Under collar', { fold: true, in3d: false, note: 'The top collar: cut it 3 mm bigger all round. Cut one more in melton for the under collar.' });
       col.at(0, 0).curve(neckHalf * 0.5, 0, neckHalf * 0.85, 0.4, neckHalf, 1.2, 'neck');
       col.line(neckHalf + 2.2, 0.6, 'gorge').line(neckHalf + 3.6, -3.6, 'point');
       col.curve(neckHalf * 0.7, -4.6, neckHalf * 0.35, -4.8, 0, -4.8, 'fall');
       var collar = col.close('cb', { fold: true }); col.grain(neckHalf * 0.3, -2.4, neckHalf * 0.7, -2.4);
-      var fc = new B('facing', 'Front facing', { pair: true, in3d: false, note: 'Cut 2 in the cloth: it shows on the lapel. Interface it lightly.' });
+      var fc = new B('facing', 'Front facing', { pair: true, in3d: false, note: 'It shows on the lapel. Interface it lightly.' });
       fc.at(G0.x, G0.y);
       fc.curve(G0.x + (t.HPSf.x - G0.x) * 0.5, G0.y * 0.7, t.HPSf.x - 0.2, t.HPSf.y + 0.8, t.HPSf.x, t.HPSf.y, 'neck');
       fc.line(t.HPSf.x + 3.5, t.HPSf.y + 1.2, 'shoulder');
@@ -972,16 +972,16 @@
       fc.curve(-ov - lw * 0.25, yb - (yb - yg) * 0.45, Lp.x + 0.6, Lp.y + 6, Lp.x, Lp.y, 'lapel');
       fc.line(Np.x, Np.y, 'notch');
       var facing = fc.close('gorge'); fc.grain(3, t.yc, 3, yhem - 6);
-      var fl = new B('flap', 'Pocket flap', { cut: 4, in3d: false, note: 'Cut 2 in the cloth, 2 in lining. Sits on the waist line, 6 cm below it, about 3 cm behind the front dart line.' });
+      var fl = new B('flap', 'Pocket flap', { cut: 4, in3d: false, note: 'Sits on the waist line, 6 cm below it, about 3 cm behind the front dart line.' });
       fl.at(0, 0).line(16, 0, 'top').line(16, 4.5, 'side').curve(16, 5.5, 15.5, 5.8, 14.5, 5.8, 'bottom').line(1.5, 5.8, 'bottom').curve(0.5, 5.8, 0, 5.5, 0, 4.5, 'bottom');
       var flap = fl.close('side'); fl.grain(2, 2.9, 14, 2.9);
-      var wl = new B('welt', 'Breast welt', { cut: 2, in3d: false, note: 'Cut 1 in the cloth, interfaced, folded in half: 10.5 × 2.5 cm finished, slanted up towards the arm.' });
+      var wl = new B('welt', 'Breast welt', { cut: 2, in3d: false, note: 'Interfaced, folded in half: 10.5 × 2.5 cm finished, slanted up towards the arm.' });
       wl.at(0, 0).line(11.5, 0, 'long').line(12, 5, 'end').line(0.5, 5, 'long');
       var welt = wl.close('end'); wl.grain(2, 2.5, 10, 2.5);
       var E = (yhem - 5.5) - yb, onIt = o.pocket === 'patch', pw = MY.clamp(xfa - 6, 9.5, 17), ph = Math.min(pw * 1.2, o.length - 9);
       if (onIt) mark(front, patchMark(3.5, t.yw + 5, pw, ph, 0)); else mark(front, { type: 'line', x1: 3.5, y1: t.yw + 6.5, x2: Math.min(19.5, xfa - fsw / 2 - 1.2), y2: t.yw + 6, label: 'pocket opening' });
       mark(front, { type: 'line', x1: Math.max(1, t.AFf.x - 12), y1: t.yc - 1, x2: t.AFf.x - 1.5, y2: t.yc - 2, label: 'welt, left', only: 'L' });
-      return { pieces: [front, side, back, sv, collar, facing].concat(onIt ? [patch('pocket', 'Patch pocket', pw, ph, { cut: 2, note: 'Cut 2, and 2 in lining. Round off the lower corners with a saucer.' })] : [flap], [welt]),
+      return { pieces: [front, side, back, sv, collar, facing].concat(onIt ? [patch('pocket', 'Patch pocket', pw, ph, { cut: 2, note: 'Line them: 2 more in lining. Round off the lower corners with a saucer.' })] : [flap], [welt]),
         seams: [{ id: 'frontside', label: 'Front to side panel', a: 'front.sideF', b: 'side.front' },
           { id: 'cb', label: 'Centre back seam', a: 'back.cb', b: 'back.cb', mode: 'cross' },
           { id: 'backside', label: 'Back to side panel', a: 'back.sideB', b: 'side.back' },
@@ -1030,6 +1030,19 @@
     }).filter(Boolean);
   };
 
+  /* the choices of a project's pattern as rows for Items/OptRow: only what this design can take, with the reason for the rest */
+  MY.optRows = function (pr) {
+    var pat = MY.PATTERNS[pr.pattern]; if (!pat) return [];
+    var now = MY.settleOpts(pat, pr.opts).o;
+    return (pat.opts || []).filter(function (o) { return MY.optShown(pat, o, now); }).map(function (o) {
+      var v = now[o.key], no = MY.optBlocked(pat, o, now);
+      return { key: o.key, label: o.label, type: o.type, values: (o.values || []).filter(function (x) { return !no.some(function (n) { return n[0] === x[0]; }); }), min: o.min, max: o.max, step: o.step, unit: o.unit || '',
+        value: o.type === 'choice' ? String(v) : +v, shown: o.type === 'choice' ? '' : (o.unit === 'cm' ? MY.len(+v) : String(v)),
+        why: no.map(function (n) { return n[1] + ' isn\'t offered here. ' + n[2]; }).join(' ') };
+    });
+  };
+  MY.optRowsJson = function (pr) { return JSON.stringify(MY.optRows(pr)); };
+
   /* ------------------------------------------------------------------ drafting a project, with the hand edits applied */
   function cloneP(p) { return JSON.parse(JSON.stringify(p)); }
   MY.cloneP = cloneP;
@@ -1049,6 +1062,7 @@
       out = pat.draft(m, o, pr.figure || 'straight');
       out.pat = out.notions ? Object.assign({}, pat, { notions: out.notions }) : pat;
       out.o = o;
+      stampCuts(pr.pattern, out.pieces);
       // pieces the person imported or traced on top of a drafted pattern
       if (pr.custom && pr.custom.pieces && pr.custom.pieces.length) out.pieces = out.pieces.concat(cloneP(pr.custom.pieces));
     }
@@ -1134,10 +1148,24 @@
       return { seam: s, a: la, b: lb, diff: diff, ok: s.closure || Math.abs(Math.abs(diff) - want) < 0.6 || Math.abs(diff) < 0.6, ease: want, off: off };
     });
   };
+  /* How many of each piece are cut, and in what. Fold pieces count as the whole, unfolded piece; 0.5 is a waistband
+     interfaced on one half. Anything not listed is cut from the cloth, as its draft says. */
+  var CUTS = {
+    shirt: { yoke: { cloth: 2 }, stand: { cloth: 2, fuse: 1 }, collar: { cloth: 2, fuse: 1 }, cuff: { cloth: 4, fuse: 2 }, placket: { cloth: 1, fuse: 1 } },
+    waistcoat: { front: { cloth: 2, lining: 2, fuse: 2 }, back: { cloth: 2, lining: 2 } },
+    jacket: { front: { cloth: 2, lining: 2, fuse: 2 }, side: { cloth: 2, lining: 2 }, back: { cloth: 2, lining: 2 }, sleeve: { cloth: 2, lining: 2 }, facing: { cloth: 2, fuse: 2 }, flap: { cloth: 2, lining: 2, fuse: 2 }, welt: { cloth: 1, fuse: 1 } },
+    aline: { waistband: { cloth: 1, fuse: 0.5 } }, circle: { waistband: { cloth: 1, fuse: 0.5 } }
+  };
+  MY.pieceUse = function (pc) {
+    return Object.assign({ cloth: pc.pair ? 2 : pc.fold ? 1 : pc.cut || 1, lining: 0, fuse: 0 }, pc.use);
+  };
+  function stampCuts(key, pieces) { var c = CUTS[key]; if (c) pieces.forEach(function (pc) { if (c[pc.id]) pc.use = c[pc.id]; }); }
   MY.cutText = function (pc) {
-    if (pc.fold && pc.pair) return 'Cut 2 on the fold (a pair)';
-    if (pc.fold) return 'Cut 1 on the fold';
-    if (pc.pair) return 'Cut 2 (a mirrored pair)';
-    return 'Cut ' + (pc.cut || 1);
+    var u = MY.pieceUse(pc), t;
+    if (pc.fold && pc.pair) t = 'Cut 2 on the fold (a pair)';
+    else if (pc.fold) t = 'Cut ' + u.cloth + ' on the fold';
+    else if (pc.pair) t = 'Cut 2 (a mirrored pair)';
+    else t = 'Cut ' + u.cloth;
+    return t + (u.lining ? ', ' + u.lining + ' in lining' : '');
   };
 })();

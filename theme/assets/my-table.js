@@ -306,13 +306,7 @@
     var api = {
       panel: function () {
         var pat = dr.pat || {};
-        var set = pr.pattern === 'custom' ? null : MY.settleOpts(pat, pr.opts), now = set ? set.o : {};
-        var optsOut = set ? (pat.opts || []).filter(function (o) { return MY.optShown(pat, o, now); }).map(function (o) {
-          var v = now[o.key], no = MY.optBlocked(pat, o, now);
-          return { key: o.key, label: o.label, type: o.type, values: (o.values || []).filter(function (x) { return !no.some(function (n) { return n[0] === x[0]; }); }), min: o.min, max: o.max, step: o.step, unit: o.unit || '',
-            value: o.type === 'choice' ? String(v) : +v, shown: o.type === 'choice' ? '' : (o.unit === 'cm' ? MY.len(+v) : String(v)),
-            why: no.map(function (n) { return n[1] + ' isn\'t offered here. ' + n[2]; }).join(' ') };
-        }) : [];
+        var optsOut = MY.optRows(pr), set = pr.pattern !== 'custom';
         var whole = dr.pieces.filter(function (pc) { return pc.edited === 'full'; }).map(function (pc) { return pc.name; }), asides = [];
         if ((dr.aside || []).length) asides.push('Your hand edits on ' + dr.aside.join(', ') + ' are set aside: they were made on another design. They come back when you choose it again.');
         if (whole.length && set) asides.push(whole.join(', ') + (whole.length > 1 ? ' were' : ' was') + ' redrawn by hand with new points, so the design choices no longer change ' + (whole.length > 1 ? 'them.' : 'it.') + ' Check the seams panel.');

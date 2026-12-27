@@ -1,0 +1,21 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div class="alp-head">
+        <h1>How much cloth?</h1>
+        <p>Every piece is drafted to your size and laid out on the cloth you are looking at, so the answer changes with your sleeves, your hem and the width on the bolt. Free.</p>
+      </div>
+      <div class="buy-grid">
+        <div class="ui-stack">
+          <div class="st-opt"><label>Garment</label><anvil-component type="DropDown" name="pattern_drop"></anvil-component></div>
+          <p class="ui-hint"><anvil-component type="Label" name="size_label" prop:role='["inline"]'></anvil-component> <a href="#measure">Change it</a></p>
+          <anvil-component type="RepeatingPanel" name="opt_panel" prop:item_template="Make_Your_Own_Clothes.Items.OptRow" prop:role='["ui-stack"]'></anvil-component>
+          <div class="st-opt"><label>Cloth</label><anvil-component type="DropDown" name="fabric_drop"></anvil-component></div>
+        </div>
+        <div><anvil-component type="Make_Your_Own_Clothes.Components.Buying" name="buying"></anvil-component>
+          <div class="ui-row buy-go"><anvil-component type="Button" name="begin_button" prop:text="Begin this garment" prop:role='["btn", "btn-primary", "ic-scissors"]'></anvil-component></div></div>
+        <div class="buy-lay"><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="lay"></anvil-component></div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

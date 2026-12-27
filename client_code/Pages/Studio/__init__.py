@@ -69,7 +69,7 @@ class Studio(StudioTemplate):
 
     # ------------------------------------------------------------------ head, tabs, saving
     def _wire(self):
-        for name in ("size_chips", "figure_chips", "sa_chips", "lw_chips", "lm_chips", "pp_chips", "cs_chips"):
+        for name in ("size_chips", "figure_chips", "sa_chips", "pp_chips", "cs_chips"):
             getattr(self, name).add_event_handler("x-chip", self._chip)
         self.opt_panel.add_event_handler("x-opt", self._opt)
         self.piece_panel.add_event_handler("x-piece", self._piece)
@@ -300,9 +300,9 @@ class Studio(StudioTemplate):
 
     # ---- panel events
     def _chip(self, key, group=None, **event_args):
-        if group in ("lw", "lm", "pp", "cs"):
+        if group in ("pp", "cs"):
             o = state.store_get("layOpts", {"width": 150, "mode": "auto", "paper": "a4"})
-            o[{"lw": "width", "lm": "mode", "pp": "paper", "cs": "sheet"}[group]] = int(key) if group == "lw" else key
+            o[{"pp": "paper", "cs": "sheet"}[group]] = key
             state.store_set("layOpts", o)
             self._tab_lay()
             return
@@ -570,19 +570,9 @@ class Studio(StudioTemplate):
 
     def _tab_lay(self):
         o = state.store_get("layOpts", {"width": 150, "mode": "auto", "paper": "a4"})
-        M, fab = window.MY, window.MY.fabric(self.pr.fabric)
-        lay = M.layout(self.dr, o.get("width", 150), o.get("mode", "auto"), self._sa(), my.jget(fab, "nap", False))
-        buy = M.buyLength(lay, fab)
+        M = window.MY
+        self.buying.load(self.pr)
         pi = M.printInfo(self.dr, self._sa(), o.get("paper", "a4"))
-        self.lay_svg.html = M.layoutSvg(lay, M.look(self.pr))
-        self.buy_big.text = str(M.meters(buy.cm))
-        self.buy_note.text = "of %s cm wide %s: %s for the layout, %s%% for shrinkage and 10 cm to straighten the ends.%s" % (
-            o.get("width", 150), str(fab.name).lower(), M.meters(lay.length), buy.shrink, " With-nap layout: every piece the same way up." if my.jget(fab, "nap", False) else "")
-        self.lay_error.visible = any(bool(my.jget(p, "over", False)) for p in lay.placed)
-        self.lw_chips.items = [{"key": w, "label": w + " cm", "on": str(o.get("width")) == w, "group": "lw"} for w in ("112", "140", "150")]
-        self.lm_chips.items = [{"key": k, "label": label, "on": o.get("mode") == k, "group": "lm"} for k, label in (("auto", "Best"), ("folded", "Folded"), ("open", "Single layer"))]
-        self.lay_note.text = "Folded lengthwise: pieces \"on the fold\" sit against the fold; every other piece cuts a mirrored pair." if lay.mode == "folded" else \
-            "Single layer: pieces cut twice are turned over for the second cut."
         self.pp_chips.items = [{"key": k, "label": label, "on": o.get("paper") == k, "group": "pp"} for k, label in (("a4", "A4"), ("letter", "US Letter"))]
         skipped = int(my.jget(pi, "skipped", 0) or 0)
         self.print_note.text = "%s pages, true scale, with 5 cm and 2 inch test squares, a page map and half-diamond match marks on every join.%s Seam allowance %s included." % (
@@ -595,6 +585,12 @@ class Studio(StudioTemplate):
         self.cs_note.text = ("%s for this garment." % ("One sheet" if n == 1 else "%d sheets" % n)) + \
             (" A piece is bigger than the paper, so it is split across sheets that butt together. A larger size avoids that." if cs.split else " Every piece is whole.")
         self.cs_button.text = "Download the PDF" + (" (Lifetime)" if lifetime.badge() else "")
+
+    @handle("buying", "plan")
+    def buying_plan(self, svg, **event_args):
+        self.lay_svg.html = svg
+        self.lay_note.text = "Folded lengthwise: pieces \"on the fold\" sit against the fold; every other piece cuts a mirrored pair." if "fold  ←" in svg else \
+            "Single layer: pieces cut twice are turned over for the second cut."
 
     @handle("cs_button", "click")
     def cs_button_click(self, **event_args):
