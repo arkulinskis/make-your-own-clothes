@@ -1562,3 +1562,10 @@ a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--
 .cu-cap { min-height: 4.6em; margin-bottom: 10px; } .anvil-role-cu-n1 { font-weight: 700; color: var(--c-red); } .anvil-role-cu-text { color: var(--c-ink); line-height: 1.55; }
 @media (prefers-reduced-motion: reduce) { .cu-play .cu-draw { animation: none; stroke-dashoffset: 0; } }
 @media print { .bk-close { display: none; } }
+
+/* ---------- the hard part in paper (#mockup) ---------- */
+.mk-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; align-items: start; } .mk-grid h2 { margin-top: 0; }
+.mk-art { border: 2px solid var(--c-rule); background: var(--c-tissue); padding: 16px; margin-bottom: 14px; color: var(--c-ink); } .mk-svg { display: block; width: 100%; height: auto; max-height: 60vh; }
+.mk-host { display: block; } .mk-ask { border: 0; border-top: 1px solid var(--c-line); margin: 0; padding: 16px 0; min-width: 0; } .mk-ask legend { float: left; width: 100%; font-weight: 700; font-size: 1.05rem; padding: 0; margin-bottom: 10px; max-width: 70ch; } .mk-ask legend + * { clear: both; }
+.mk-amt { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; font-weight: 600; } .anvil-role-mk-says { margin-top: 8px; max-width: 74ch; line-height: 1.5; color: var(--c-ink); }
+@media (max-width: 860px) { .mk-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; } }

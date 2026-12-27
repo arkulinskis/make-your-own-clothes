@@ -1,0 +1,34 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap">
+      <div anvil:name="none_part" class="alp-head"><h1>Try it in paper first</h1>
+        <anvil-component type="Label" name="none_label" prop:role='["muted-p"]'></anvil-component>
+        <p><a href="#studio">Choose a garment</a></p></div>
+      <div anvil:name="main_part">
+        <div class="alp-head">
+          <h1>Try it in paper first</h1>
+          <p>Print only the hard part of <a anvil:name="back_link"><b anvil:name="code"></b></a>, hold it against yourself, and answer three questions. The answers redraft the whole pattern before you cut any cloth.</p>
+          <anvil-component type="RepeatingPanel" name="part_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+        </div>
+        <div class="mk-grid">
+          <div class="mk-left">
+            <div class="mk-art"><anvil-component type="Make_Your_Own_Clothes.Components.Html" name="art"></anvil-component></div>
+            <div class="ui-row"><anvil-component type="Button" name="print_button" prop:role='["btn", "btn-primary", "ic-print"]'></anvil-component>
+              <anvil-component type="RepeatingPanel" name="paper_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
+            <anvil-component type="Label" name="pages" prop:role='["fine-print"]'></anvil-component>
+          </div>
+          <div>
+            <h2>Put it together</h2>
+            <anvil-component type="RepeatingPanel" name="steps" prop:item_template="Make_Your_Own_Clothes.Items.PlainRow" prop:role='["plr-list", "num"]'></anvil-component>
+          </div>
+        </div>
+        <section class="alp-out">
+          <h2>What do you see?</h2>
+          <anvil-component type="RepeatingPanel" name="asks" prop:item_template="Make_Your_Own_Clothes.Items.MockRow" prop:role='["mk-list"]'></anvil-component>
+          <div class="ui-row"><anvil-component type="Button" name="save_button" prop:role='["btn", "btn-primary"]'></anvil-component>
+            <anvil-component type="Label" name="done_label" prop:role='["fine-print"]'></anvil-component></div>
+        </section>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

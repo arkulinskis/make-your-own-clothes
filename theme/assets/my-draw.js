@@ -78,7 +78,7 @@
     }
     for (var i = 0; i < n; i++) {
       var prev = pc.segs[(i - 1 + n) % n], cur = pc.segs[i];
-      if (prev.name !== cur.name && !prev.fold && !cur.fold && !/^dart/.test(prev.name + cur.name)) tick(pc.nodes[i], outward(i, 0.02));
+      if (prev.name !== cur.name && !prev.fold && !cur.fold && !/^dart|mock/.test(prev.name + ' ' + cur.name)) tick(pc.nodes[i], outward(i, 0.02));
     }
     pc.segs.forEach(function (s, i) {
       var nm = s.name.replace(/'$/, ''), k = (nm === 'capF' || (nm === 'armhole' && /front/.test(pc.id))) ? 1 : (nm === 'capB' || (nm === 'armhole' && /back/.test(pc.id))) ? 2 : 0;

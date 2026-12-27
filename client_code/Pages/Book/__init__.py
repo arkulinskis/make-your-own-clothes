@@ -55,6 +55,7 @@ class Book(BookTemplate):
                                                            my.jget(self.dr.pat, "time", "") or "", M.meters(b.buy.cm))
         state.set_attr(self.studio_link, "href", router.href("studio", self.p["pid"]))
         look = M.look(self.pr)
+        has_mock = len(json.loads(M.mockParts(self.pr))) > 0
         secs, n = [], 0
         for sec in b.sections:
             steps = []
@@ -65,6 +66,7 @@ class Book(BookTemplate):
                         "diagram": str(M.stepDiagram(self.dr, my.jget(st, "seams", []))) if my.jget(st, "diagram", False) else "",
                         "lay": str(M.layoutSvg(b.layout, look)) if my.jget(st, "layout", False) else "",
                         "closeups": json.loads(M.closeupsFor(str(self.p.get("pattern")), str(st.id)[4:], my.jget(self.dr, "o", None))) if str(st.id).startswith("sew-") else [],
+                        "link": ["Try only the hard part in paper", router.href("mockup", self.p["pid"])] if str(st.id) == "toile" and self.mine and has_mock else None,
                         "done": str(st.id) in done, "on": False, "mine": self.mine}
                 self._steps[item["id"]] = item
                 steps.append(item)

@@ -260,6 +260,8 @@ class Studio(StudioTemplate):
             self.reset_all.text = "Undo all hand edits (%d)" % d["edits"]
         elif self.panel == "alter":
             self.preview_panel.items = self._preview
+            self.mock_part.visible = self.mine and len(json.loads(window.MY.mockParts(self.pr))) > 0
+            state.set_attr(self.mock_link, "href", router.href("mockup", self.pr.pid))
             self.preview_panel.visible = bool(self._preview)
             self.apply_button.visible = any(x.get("ok") for x in self._preview)
             self.applied_part.visible = bool(d["fit"])

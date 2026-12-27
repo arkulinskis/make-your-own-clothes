@@ -25,6 +25,7 @@ PAGES = {
     "book": (None, "Making book"),
     "alter": (None, "Alter what you own"),
     "buy": (None, "What to buy"),
+    "mockup": (None, "Try it in paper"),
     "tailor": (None, "Send to a seamstress"),
     "requests": (None, "The commission board"),
     "request": (None, "A commission"),
@@ -75,6 +76,9 @@ def _form(name):
     if name == "buy":
         from .Pages.Buy import Buy
         return Buy
+    if name == "mockup":
+        from .Pages.Mockup import Mockup
+        return Mockup
     if name == "tailor":
         from .Pages.Tailor import Tailor
         return Tailor

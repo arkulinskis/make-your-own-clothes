@@ -96,7 +96,8 @@ def main():
     step("match a favourite (liketest.js)", r.returncode == 0 and "LIKE OK" in r.stdout, (r.stdout + r.stderr)[-3000:])
     for name, what, ok in [("checktest.js", "measurements that can't both be true", "CHECK OK"), ("altertest.js", "alter what I own, against drafts and the cloth simulation", "ALTER OK"),
                            ("designtest.js", "change the design: every combination sews together", "DESIGN OK"),
-                           ("buytest.js", "how much cloth: layouts that can be cut, on every width", "BUY OK")]:
+                           ("buytest.js", "how much cloth: layouts that can be cut, on every width", "BUY OK"),
+                           ("mocktest.js", "paper mock-ups: the same curves, and answers the reader understands", "MOCK OK")]:
         r = run(["node", str(ROOT / "tools" / "testing" / name), str(ROOT)], timeout=900)
         step("%s (%s)" % (what, name), r.returncode == 0 and ok in r.stdout, (r.stdout + r.stderr)[-3000:])
     if "--ui" in sys.argv:

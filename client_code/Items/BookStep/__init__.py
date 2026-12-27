@@ -1,4 +1,5 @@
 from anvil import *
+import anvil.js
 
 from ._anvil_designer import BookStepTemplate
 from ... import state
@@ -25,6 +26,11 @@ class BookStep(BookStepTemplate):
         self.tip.visible = bool(s.get("tip"))
         self.done_check.visible = bool(s.get("mine"))
         self.show_button.visible = s.get("seam_step") is not None
+        link = s.get("link")   # [words, address]
+        self.more_link.visible = bool(link)
+        if link:
+            anvil.js.get_dom_node(self.more_link).textContent = link[0]
+            state.set_attr(self.more_link, "href", link[1])
         self.close_button.visible = bool(s.get("closeups"))
         self.close_box.visible = False
         state.set_control_attr(self.close_button, "aria-label", "See it close up: " + s["title"])
