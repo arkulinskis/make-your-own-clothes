@@ -20,7 +20,10 @@ PID_RE = re.compile(r"^p[0-9a-f]{8,40}$")
 PATTERNS = {"tee", "shirt", "waistcoat", "jacket", "aline", "circle", "trousers", "shift", "kimono", "tote", "block", "custom"}
 STATUSES = {"drafting", "cutting", "sewing", "done"}
 KEYS = ["pid", "code", "title", "pattern", "figure", "size", "m", "opts", "edits", "extraSeams", "places", "fabric", "cloth", "sa",
-        "progress", "status", "notes", "custom", "created", "updated", "layout", "fit", "like"]
+        "progress", "status", "notes", "custom", "created", "updated", "layout", "fit", "like", "mock", "made_for", "from_pid"]
+# what somebody else may see of a garment: a new key stays private until it is listed here on purpose
+PUBLIC_KEYS = {"pid", "code", "title", "pattern", "figure", "size", "opts", "edits", "extraSeams", "places", "fabric", "cloth", "sa", "progress", "status",
+               "custom", "created", "updated", "layout"}
 
 
 def _clean(p):
@@ -40,6 +43,9 @@ def _clean(p):
     data["fabric"] = C.text(p.get("fabric"), 40)
     data["fit"] = _clean_fit(p.get("fit"))
     like = p.get("like")  # flat measurements of a favourite garment, in cm (private, see public_data)
+    data["mock"] = _clean_mock(p.get("mock"))
+    data["made_for"] = C.text(p.get("made_for"), 60)   # whose measurements: only ever shown to the owner
+    data["from_pid"] = C.text(p.get("from_pid"), 42)
     data["like"] = {k: float(v) for k, v in like.items() if k in LIKE_KEYS and isinstance(v, (int, float)) and 0 < v < 300} if isinstance(like, dict) else {}
     try:
         size = len(json.dumps(data))
@@ -48,6 +54,11 @@ def _clean(p):
     if size > MAX_BYTES:
         return None, "This project is too large to save (traced photos stay in your browser). Try simplifying imported pieces."
     return data, None
+
+
+def _clean_mock(mock):
+    """Paper mock-ups already tried (theme/assets/my-mock.js): {part: ISO time}. Private, like the fit changes."""
+    return {k: C.text(v, 30) for k, v in mock.items() if k in ("sleeve", "collar", "crotch", "bust")} if isinstance(mock, dict) else {}
 
 
 def _clean_fit(fit):
@@ -87,7 +98,7 @@ def public_data(data):
     A made-to-measure garment is shown at the nearest standard size instead. Two more things would give the
     measurements away, so they stay private: a piece redrawn with points added or removed is stored whole, at the
     owner's own size (small moves are stored as offsets and are shown), and notes are the owner's fitting diary."""
-    d = dict(data or {})
+    d = {k: v for k, v in (data or {}).items() if k in PUBLIC_KEYS}
     edits: dict = d.get("edits") or {}
     whole = [k for k, e in edits.items() if not (isinstance(e, dict) and e.get("mode") == "offset")]
     if whole and d.get("pattern") != "custom":
@@ -96,7 +107,7 @@ def public_data(data):
                            and not any(str(s.get(side) or "").split(".")[0] in whole for side in ("a", "b"))]
         d["private_edits"] = len(whole)
     d["notes"] = ""
-    m = d.get("m")
+    m = (data or {}).get("m")
     if isinstance(m, dict) and m:
         chests = SIZE_CHEST.get(d.get("figure"), SIZE_CHEST["straight"])
         try:
@@ -107,7 +118,6 @@ def public_data(data):
         d["size"] = SIZE_NAMES[i]
         d["sized_for_owner"] = True
     d["m"] = None
-    d.pop("like", None)  # the measurements of a garment they wear
     d["fit"] = []  # fit changes from the owner's test garment say something about their body too
     return d
 
@@ -153,6 +163,7 @@ def get_project(pid):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_project(p):
     me = C.require_user()
     data, err = _clean(p)
@@ -220,6 +231,7 @@ def showroom(sort="admired"):
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def admire(pid):
     """Tip your hat to a shared project (again to take it back)."""
     me = C.require_user()
@@ -329,6 +341,7 @@ def list_people():
 
 
 @anvil.server.callable(require_user=True)
+@tables.in_transaction
 def save_person(person_id, name, dossier):
     """Add (person_id None) or change one person's measurements. Only the member who added them ever sees them."""
     me = C.require_user()

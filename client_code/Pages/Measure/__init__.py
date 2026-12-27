@@ -11,7 +11,7 @@ SIZES = ["XS", "S", "M", "L", "XL", "XXL"]
 
 class Measure(MeasureTemplate):
     """#measure: the dossier. 13 measurements (help + the highlighted figure), size presets, straight / curved
-    figures, cm or inches, sanity checks, and a 3D mannequin built from the numbers (it follows as you type).
+    figures, cm or inches, a drawing for every measurement, a second look at numbers that can't both be true, and a 3D mannequin built from the numbers (it follows as you type).
     "Measure with me" (Dialogs/MeasureSession) walks through them one at a time, two readings each, averaged."""
 
     def __init__(self, args=(), **properties):
@@ -26,6 +26,8 @@ class Measure(MeasureTemplate):
             p.add_event_handler("x-chip", self._chip)
         self.fields.add_event_handler("x-measure", self._typed)
         self.fields.add_event_handler("x-focus", self._focused)
+        self.doubts.add_event_handler("x-again", self._again)
+        self.doubts.add_event_handler("x-sure", self._sure)
         self.guest_note.visible = not state.me()
         self.who_part.visible = bool(state.me())
         self._who()
@@ -101,21 +103,36 @@ class Measure(MeasureTemplate):
         self.size_panel.items = [{"key": s, "label": s, "on": self.d["size"] == s, "group": "size"} for s in SIZES] + \
             [{"key": "custom", "label": "Mine", "on": self.d["size"] == "custom", "group": "size"}]
         self.unit_panel.items = [{"key": "cm", "label": "cm", "on": u == "cm", "group": "units"}, {"key": "in", "label": "inches", "on": u == "in", "group": "units"}]
+        twice = my.to_py(state.store_get("twice", {}) or {})
         self.fields.items = [{"key": f["key"], "label": f["label"], "help": f["help"], "value": self._u(self.d["m"][f["key"]]),
-                              "unit": u, "step": "0.25" if u == "in" else "0.5", "on": f["key"] == self.focus} for f in self._defs]
+                              "unit": u, "step": "0.25" if u == "in" else "0.5", "on": f["key"] == self.focus,
+                              "twice": twice.get(f["key"]) == self.d["m"][f["key"]]} for f in self._defs]
         self._checks()
         self._show_focus()
 
     def _checks(self):
-        warn = list(window.MY.measure.check(my.to_js(self.d["m"])))
-        self.warn.text = "\n".join(str(w) for w in warn)
-        self.warn.visible = bool(warn)
-        self.stamp.text = ("Check %d" % len(warn)) if warn else "Cleared for cutting"
-        self.stamp.role = ["my-stamp"] if warn else ["my-stamp", "good"]
+        """The numbers that can't both be true (my-check.js), minus the ones this person has said are right."""
+        open_ = json.loads(window.JSON.stringify(window.MY.openDoubts(my.to_js(self.d["m"]), my.to_js(state.store_get("sure", []) or []))))
+        self.doubts.items = open_
+        n = len(open_)
+        self.stamp.text = ("%s to check" % state.plural(n, "pair")) if n else "Cleared for cutting"
+        self.stamp.role = ["my-stamp"] if n else ["my-stamp", "good"]
+        twice = my.to_py(state.store_get("twice", {}) or {})
+        for c in self.fields.get_components():
+            key = getattr(c, "item")["key"]
+            v = self.d["m"].get(key)
+            getattr(c, "set_state")(v is not None and twice.get(key) == v, "" if v is None else str(window.MY.measureUnit(key, self._u(v), my.units())))
+
+    def _again(self, keys, **event_args):
+        self._session(list(keys))
+
+    def _sure(self, key, **event_args):
+        state.store_set("sure", (list(my.to_py(state.store_get("sure", []) or [])) + [key])[-40:])
+        self._checks()
 
     def _show_focus(self):
         f = [x for x in self._defs if x["key"] == self.focus][0]
-        self.f_title.text, self.f_text.text = f["label"], f["help"]
+        self.f_title.text, self.f_text.text, self.f_other.text = f["label"], f["help"], f["other"]
         self.diagram.focus(self.focus)
 
     def _chip(self, key, group=None, **event_args):
@@ -166,12 +183,18 @@ class Measure(MeasureTemplate):
 
     @handle("session_button", "click")
     def session_button_click(self, **event_args):
+        self._session(None)
+
+    def _session(self, only):
+        """Two readings of every measurement, or only of the ones that don't agree."""
         from ...Dialogs.MeasureSession import MeasureSession
-        got = alert(MeasureSession(current=dict(self.d["m"])), buttons=[], large=True, role="app-dialog")
+        got = alert(MeasureSession(current=dict(self.d["m"]), only=only), buttons=[], large=True, role="app-dialog")
         if not got:
             return
+        twice = my.to_py(state.store_get("twice", {}) or {})
         for k, v in got.items():
-            self.d["m"][k] = round(float(v), 1)
+            self.d["m"][k] = twice[k] = round(float(v), 1)
+        state.store_set("twice", twice)
         self.d["size"] = "custom"
         my.set_measure(self.d)
         self.draw()

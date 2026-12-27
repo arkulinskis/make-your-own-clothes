@@ -5,7 +5,7 @@
    MY.patternArt(key, o)        a pattern drafted at this browser's measurement dossier, as SVG
    MY.patternFacts(key)         JSON: a pattern's facts for the Details dialog and the archive cards
    MY.mannequinSvg()            the landing page's window mannequin in a pinstripe waistcoat
-   MY.measureDiagram(el)        the measurement figure: {focus(key)}
+   MY.measureDiagram(el)        the measurement figure: {focus(key)} swaps in that measurement's drawing (my-check.js)
    MY.mountFit(el, o)           the 3D fitting room in el, queued until three.js has loaded (see Components/Fitting)
    MY.fitBody(m, figure)        a load() spec for the bare mannequin
    MY.fitProject(pr, o)         a load() spec for a project ({step, presettle})
@@ -68,21 +68,12 @@
       '<rect x="143" y="300" width="6" height="40" fill="#c9a35d"/><ellipse cx="146" cy="344" rx="22" ry="5" fill="#4a2f1c"/></g></svg>';
   };
 
-  /* ------------------------------------------------------------------ the measurement figure */
-  var LINES = {
-    height: 'M176 18 V392', chest: 'M62 118 Q100 128 138 118', waist: 'M70 170 Q100 178 130 170', hip: 'M62 214 Q100 226 138 214',
-    neck: 'M86 76 Q100 84 114 76', shoulder: 'M56 92 L144 92', backLen: 'M100 80 V172', armLen: 'M146 96 L168 236', bicep: 'M146 128 L160 124',
-    wrist: 'M162 230 L176 228', inseam: 'M96 246 V380', rise: 'M40 172 V244', thigh: 'M70 262 Q84 268 98 262'
-  };
-  var FIG = '<ellipse cx="100" cy="42" rx="17" ry="21" fill="currentColor" opacity=".13"/><path d="M90 62 h20 v16 h-20z" fill="currentColor" opacity=".13"/>' +
-    '<path d="M60 90 Q100 78 140 90 L148 112 Q140 150 132 172 Q142 196 140 226 L132 246 L122 384 L104 384 L100 252 L96 384 L78 384 L68 246 L60 226 Q58 196 68 172 Q60 150 52 112 Z" fill="currentColor" opacity=".13"/>' +
-    '<path d="M140 92 L170 236 L160 240 L132 130 Z M60 92 L30 236 L40 240 L68 130 Z" fill="currentColor" opacity=".1"/>';
+  /* ------------------------------------------------------------------ the measurement figure: one drawing each (my-check.js) */
   MY.measureDiagram = function (el) {
-    el.innerHTML = '<svg viewBox="0 0 200 400" aria-hidden="true">' + FIG + Object.keys(LINES).map(function (k) { return '<path class="m" data-line="' + k + '" d="' + LINES[k] + '"/>'; }).join('') + '</svg>';
-    return { focus: function (k) { el.querySelectorAll('[data-line]').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-line') === k); }); } };
+    return { focus: function (k) { if (el.getAttribute('data-art') === k) return; el.setAttribute('data-art', k); el.innerHTML = MY.measureArt(k); } };
   };
   MY.measureFields = function () {
-    return JSON.stringify(MY.M_FIELDS.map(function (f) { return { key: f[0], label: f[1], help: f[2], min: f[3], max: f[4] }; }));
+    return JSON.stringify(MY.M_FIELDS.map(function (f) { return { key: f[0], label: f[1], help: f[2], min: f[3], max: f[4], other: MY.measureOther(f[0]) }; }));
   };
 
   /* ------------------------------------------------------------------ the 3D fitting room, queued until it's ready */

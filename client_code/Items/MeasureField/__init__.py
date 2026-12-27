@@ -7,7 +7,7 @@ from ... import state
 
 class MeasureField(MeasureFieldTemplate):
     """One measurement: label, number in the visitor's units, how to measure it. item = {key, label, help, value,
-    unit, step, on}. Typing raises "x-measure" (key, value in the shown units); focus raises "x-focus"."""
+    unit, step, on, twice, ask}. Typing raises "x-measure" (key, value in the shown units); focus raises "x-focus"."""
 
     def __init__(self, **properties):
         super().__init__(**properties)
@@ -21,6 +21,7 @@ class MeasureField(MeasureFieldTemplate):
         state.set_control_attr(self.value_box, "aria-label", "%s in %s" % (it["label"], it["unit"]))
         state.set_control_attr(self.value_box, "data-key", it["key"])
         self.box.classes["on"] = bool(it.get("on"))
+        self.set_state(it.get("twice"), it.get("ask") or "")
         node = state.control(self.value_box)
         node.addEventListener("input", anvil.js.report_exceptions(self._input))
         node.addEventListener("focus", anvil.js.report_exceptions(self._focus))
@@ -35,3 +36,8 @@ class MeasureField(MeasureFieldTemplate):
 
     def set_on(self, on):
         self.box.classes["on"] = bool(on)
+
+    def set_state(self, twice, ask):
+        self.twice.visible = bool(twice)
+        self.ask.text = ask
+        self.ask.visible = bool(ask)

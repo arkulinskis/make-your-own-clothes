@@ -95,6 +95,26 @@
     return out.map(function (o) { return { x: o.p.x, y: o.p.y, nx: o.d.x, ny: o.d.y, k: o.k, len: Math.max(sa, 0.6) }; });
   };
 
+  /* placement marks on a piece (where a pocket goes, where to lay a guide): pc.marks = [{type: 'line', x1, y1, x2, y2, label} |
+     {type: 'poly', pts: [[x, y]...], label} | {type: 'dot', x, y, label}]. -> [{pts, close, dot, label, at}] in piece centimetres */
+  MY.markLines = function (pc) {
+    return (pc.marks || []).map(function (m) {
+      if (m.type === 'dot') return { dot: true, pts: [P(m.x, m.y)], label: m.label || '', at: P(m.x + 0.8, m.y + 0.4) };
+      if (m.type === 'line') return { pts: [P(m.x1, m.y1), P(m.x2, m.y2)], label: m.label || '', at: P(m.x1, m.y1), run: true };
+      var pts = m.pts.map(function (q) { return P(q[0], q[1]); }), b = G.bbox(pts);
+      return { pts: pts, close: true, label: m.label || '', at: P(b.x0 + 0.8, b.y0 + 2.2) };
+    });
+  };
+  function marksSvg(pc, ink, w) {
+    return MY.markLines(pc).map(function (m) {
+      if (m.dot) return '<circle cx="' + f2(m.pts[0].x) + '" cy="' + f2(m.pts[0].y) + '" r="' + f2(w * 3.4) + '" fill="' + ink + '"/>';
+      var d = 'M' + m.pts.map(function (q) { return f2(q.x) + ' ' + f2(q.y); }).join('L') + (m.close ? 'Z' : ''), s = '<path d="' + d + '" fill="none" stroke="' + ink + '" stroke-width="' + f2(w * 1.5) + '" stroke-dasharray="' + f2(w * 3) + ' ' + f2(w * 3) + '"/>';
+      if (!m.label) return s;
+      if (m.run) { var a = m.pts[0], b = m.pts[1], ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, c = G.lerp(a, b, 0.5); return s + '<text x="' + f2(c.x) + '" y="' + f2(c.y) + '" transform="rotate(' + f2(ang) + ' ' + f2(c.x) + ' ' + f2(c.y) + ') translate(0 1)" font-size=".8" font-family="Georgia, serif" text-anchor="middle" fill="' + ink + '">' + esc(m.label) + '</text>'; }
+      return s + '<text x="' + f2(m.at.x) + '" y="' + f2(m.at.y) + '" font-size="1.1" font-family="Georgia, serif" fill="' + ink + '">' + esc(m.label) + '</text>';
+    }).join('');
+  }
+
   /* ------------------------------------------------------------------ one piece as SVG */
   /* opts: {sa, fill (css paint), stroke, scale (px per cm, for text size), label (bool), seamLine, hl: {segIndex: colour}, mirrorText} */
   MY.pieceSvg = function (pc, o) {
@@ -132,6 +152,7 @@
       var g = pc.grain;
       s += '<line x1="' + f2(g[0]) + '" y1="' + f2(g[1]) + '" x2="' + f2(g[2]) + '" y2="' + f2(g[3]) + '" stroke="' + ink + '" stroke-width="' + w * 1.3 + '" marker-start="url(#myArrow)" marker-end="url(#myArrow)"/>';
     }
+    if (pc.marks && o.marks !== false) s += marksSvg(pc, ink, w);
     if (o.label !== false) {
       var b = G.bbox(G.outline(pc, 2)), cx = (b.x0 + b.x1) / 2, cy = b.y0 + b.h * 0.42, fs = MY.clamp(Math.min(b.w, b.h) / 9, 1.1, 2.6);
       if (pc.grain) { cx = (pc.grain[0] + pc.grain[2]) / 2 + fs * 0.6; cy = (pc.grain[1] + pc.grain[3]) / 2; }
@@ -368,6 +389,18 @@
     setTimeout(done, 120000);
     return { pages: opts.testOnly ? 1 : g.printed + 1, rows: rows, cols: cols, skipped: g.skipped };
   };
+  /* a plain printed page (marks, a shopping list): engine-made markup only, black on white in both themes */
+  MY.printSheet = function (html) {
+    var host = document.getElementById('my-print'); if (host) host.remove();
+    host = document.createElement('div'); host.id = 'my-print'; host.className = 'my-sheet';
+    host.innerHTML = '<style>@page { size: ' + (MY.units() === 'in' ? 'letter' : 'A4') + ' portrait; margin: 1.6cm; }</style>' + html;
+    document.body.appendChild(host);
+    document.documentElement.classList.add('my-printing');
+    var done = function () { document.documentElement.classList.remove('my-printing'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    setTimeout(function () { try { window.print(); } catch (e) { done(); } }, 60);
+    setTimeout(done, 120000);
+  };
   MY.printInfo = function (dr, sa, paperKey) {
     var paper = PAPER[paperKey] || PAPER.a4, tw = paper.w - 2, th = paper.h - 2, arr = sheetArrange(dr, sa, 3 * tw - 1);
     var g = tileGrid(arr, tw, th);
@@ -426,6 +459,10 @@
       line('cut', true, MY.cutLine(pc, sa)); line('seam', true, G.outline(pc, 0.25));
       pc.segs.forEach(function (sg, i) { if (!sg.fold) return; var a = pc.nodes[i], c = pc.nodes[(i + 1) % pc.nodes.length]; line('fold', false, [a, c]); });
       MY.notches(pc, sa).forEach(function (nt) { for (var k = 0; k < nt.k; k++) { var off = (k - (nt.k - 1) / 2) * 0.5, x = nt.x - nt.ny * off, y = nt.y + nt.nx * off; line('thin', false, [P(x, y), P(x + nt.nx * (nt.len + 0.4), y + nt.ny * (nt.len + 0.4))]); } });
+      MY.markLines(pc).forEach(function (m) {
+        if (m.dot) line('thin', true, [P(m.pts[0].x - 0.3, m.pts[0].y), P(m.pts[0].x, m.pts[0].y - 0.3), P(m.pts[0].x + 0.3, m.pts[0].y), P(m.pts[0].x, m.pts[0].y + 0.3)]); else line('seam', !!m.close, m.pts);
+        if (m.label) text(m.at, 0.7, m.label);
+      });
       if (pc.grain) {
         var g0 = P(pc.grain[0], pc.grain[1]), g1 = P(pc.grain[2], pc.grain[3]), d = G.norm(G.sub(g1, g0)), nn = P(-d.y, d.x);
         line('thin', false, [g0, g1]);

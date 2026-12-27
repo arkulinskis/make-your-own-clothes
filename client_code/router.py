@@ -23,6 +23,7 @@ PAGES = {
     "fabrics": (None, "The cloth room"),
     "showroom": (None, "Showroom"),
     "book": (None, "Making book"),
+    "alter": (None, "Alter what you own"),
     "tailor": (None, "Send to a seamstress"),
     "requests": (None, "The commission board"),
     "request": (None, "A commission"),
@@ -67,6 +68,9 @@ def _form(name):
     if name == "book":
         from .Pages.Book import Book
         return Book
+    if name == "alter":
+        from .Pages.Alter import Alter
+        return Alter
     if name == "tailor":
         from .Pages.Tailor import Tailor
         return Tailor

@@ -94,6 +94,9 @@ def main():
     step("fit changes (fittest.js)", r.returncode == 0 and "FIT OK" in r.stdout, (r.stdout + r.stderr)[-3000:])
     r = run(["node", str(ROOT / "tools" / "testing" / "liketest.js"), str(ROOT)], timeout=300)
     step("match a favourite (liketest.js)", r.returncode == 0 and "LIKE OK" in r.stdout, (r.stdout + r.stderr)[-3000:])
+    for name, what, ok in [("checktest.js", "measurements that can't both be true", "CHECK OK"), ("altertest.js", "alter what I own, against drafts and the cloth simulation", "ALTER OK")]:
+        r = run(["node", str(ROOT / "tools" / "testing" / name), str(ROOT)], timeout=900)
+        step("%s (%s)" % (what, name), r.returncode == 0 and ok in r.stdout, (r.stdout + r.stderr)[-3000:])
     if "--ui" in sys.argv:
         r = run([sys.executable, "-I", str(ROOT / "tools" / "ui_test.py")], timeout=1800)
         print(r.stdout[-4000:])

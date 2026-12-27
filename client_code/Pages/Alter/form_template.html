@@ -1,0 +1,65 @@
+<anvil-form layout="Make_Your_Own_Clothes.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap alp">
+      <div class="alp-head">
+        <h1>Alter what you own</h1>
+        <p>Say where it is too tight or too loose. You get chalk marks: which seam, how many millimetres at each point, whether there is enough cloth inside, and what no seam can fix. Free, and nothing leaves this browser.</p>
+      </div>
+      <div class="alp-grid">
+        <div class="alp-art">
+          <anvil-component type="Make_Your_Own_Clothes.Components.Html" name="art"></anvil-component>
+          <p class="alp-key"><span><i></i>stitched now</span><span><i class="n"></i>new line, drawn three times as far as it is</span></p>
+          <anvil-component type="Label" name="say" prop:role='["alp-say"]'></anvil-component>
+        </div>
+        <div class="alp-ask">
+          <h2>What is it?</h2>
+          <anvil-component type="RepeatingPanel" name="kind_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+          <anvil-component type="RepeatingPanel" name="has_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+          <h2>Where doesn't it fit?</h2>
+          <div class="ui-row"><anvil-component type="RepeatingPanel" name="mode_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+            <span class="ui-spacer"></span><anvil-component type="RepeatingPanel" name="unit_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component></div>
+          <anvil-component type="Label" name="mode_help" prop:role='["fine-print"]'></anvil-component>
+          <div class="alp-sub" anvil:name="flat_part">
+            <anvil-component type="RepeatingPanel" name="cloth_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+            <anvil-component type="RepeatingPanel" name="like_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+          </div>
+          <anvil-component type="RepeatingPanel" name="areas" prop:item_template="Make_Your_Own_Clothes.Items.AlterRow" prop:role='["alr-list"]'></anvil-component>
+          <h2>Anything a seam can't reach?</h2>
+          <anvil-component type="RepeatingPanel" name="feel_panel" prop:item_template="Make_Your_Own_Clothes.Items.Chip" prop:role='["chips"]'></anvil-component>
+          <h2>Look inside the seams</h2>
+          <p class="ui-hint">Turn it inside out and measure from the stitching to the raw edge.</p>
+          <div class="alp-nums" anvil:name="nums">
+            <label anvil:name="side_part">Side seams<input type="number" step="any" min="0" inputmode="decimal" anvil:name="sa_side" anvil:on-dom:input="self.num_input"></label>
+            <label anvil:name="back_part">Centre back<input type="number" step="any" min="0" inputmode="decimal" anvil:name="sa_back" anvil:on-dom:input="self.num_input"></label>
+            <label anvil:name="sleeve_part">Sleeve seams<input type="number" step="any" min="0" inputmode="decimal" anvil:name="sa_sleeve" anvil:on-dom:input="self.num_input"></label>
+            <label anvil:name="inseam_part">Inside leg<input type="number" step="any" min="0" inputmode="decimal" anvil:name="sa_inseam" anvil:on-dom:input="self.num_input"></label>
+            <label anvil:name="hem_part">Hem turned up<input type="number" step="any" min="0" inputmode="decimal" anvil:name="sa_hem" anvil:on-dom:input="self.num_input"></label>
+          </div>
+          <details class="alp-more"><summary>How long is it?</summary>
+            <p class="ui-hint">Measured down the seam. These set where on the seam each mark lands.</p>
+            <div class="alp-nums">
+              <label anvil:name="len_waist_part">Underarm to waist<input type="number" step="any" min="0" inputmode="decimal" anvil:name="len_waist" anvil:on-dom:input="self.num_input"></label>
+              <label>To the fullest part of the hip<input type="number" step="any" min="0" inputmode="decimal" anvil:name="len_hip" anvil:on-dom:input="self.num_input"></label>
+              <label anvil:name="len_crotch_part">To the crotch<input type="number" step="any" min="0" inputmode="decimal" anvil:name="len_crotch" anvil:on-dom:input="self.num_input"></label>
+              <label anvil:name="len_knee_part">To the knee<input type="number" step="any" min="0" inputmode="decimal" anvil:name="len_knee" anvil:on-dom:input="self.num_input"></label>
+              <label>To the hem<input type="number" step="any" min="0" inputmode="decimal" anvil:name="len_hem" anvil:on-dom:input="self.num_input"></label>
+              <label anvil:name="len_sleeve_part">Sleeve, underarm to cuff<input type="number" step="any" min="0" inputmode="decimal" anvil:name="len_sleeve" anvil:on-dom:input="self.num_input"></label>
+            </div>
+          </details>
+        </div>
+      </div>
+      <div class="alp-out" anvil:name="out_part">
+        <div class="alp-outhead"><h2>Your chalk marks</h2><span class="ui-spacer"></span>
+          <anvil-component type="Button" name="sheet_button" prop:text="Print the marks" prop:role='["btn", "ic-print"]'></anvil-component>
+          <anvil-component type="Button" name="guide_button" prop:text="Print paper guides in true size" prop:role='["btn", "btn-primary", "ic-scissors"]'></anvil-component></div>
+        <anvil-component type="RepeatingPanel" name="seams" prop:item_template="Make_Your_Own_Clothes.Items.AlterSeam" prop:role='["als-list"]'></anvil-component>
+        <div class="alp-cols">
+          <div anvil:name="cant_part"><h2>What this can't fix</h2><anvil-component type="RepeatingPanel" name="cant" prop:item_template="Make_Your_Own_Clothes.Items.PlainRow" prop:role='["plr-list"]'></anvil-component></div>
+          <div anvil:name="panels_part"><h2>Not enough cloth: add a strip</h2><anvil-component type="RepeatingPanel" name="panels" prop:item_template="Make_Your_Own_Clothes.Items.PlainRow" prop:role='["plr-list"]'></anvil-component></div>
+          <div anvil:name="order_part"><h2>In this order</h2><anvil-component type="RepeatingPanel" name="order" prop:item_template="Make_Your_Own_Clothes.Items.PlainRow" prop:role='["plr-list", "num"]'></anvil-component></div>
+          <div anvil:name="care_part"><h2>Watch out for</h2><anvil-component type="RepeatingPanel" name="care" prop:item_template="Make_Your_Own_Clothes.Items.PlainRow" prop:role='["plr-list"]'></anvil-component></div>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

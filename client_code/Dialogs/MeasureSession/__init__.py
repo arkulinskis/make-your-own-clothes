@@ -33,11 +33,12 @@ GAP_CM = 1.0  # two readings further apart than this get a third
 class MeasureSession(MeasureSessionTemplate):
     """#measure -> "Measure with me": a guided session, one measurement at a time with the figure highlighted, a trick
     for taking it on your own, two readings (a third when they differ by more than 1 cm / 3/8 in) and the average.
+    only=[keys] asks for just those again (two numbers that can't both be true).
     Closes with {key: cm} for the measurements taken (skipped ones are left out), or None."""
 
-    def __init__(self, current=None, **properties):
+    def __init__(self, current=None, only=None, **properties):
         super().__init__(**properties)
-        self._defs = json.loads(window.MY.measureFields())
+        self._defs = [f for f in json.loads(window.MY.measureFields()) if not only or f["key"] in only]
         self._cur = dict(current or {})
         self.mode = "alone"
         self.i = 0
@@ -47,7 +48,7 @@ class MeasureSession(MeasureSessionTemplate):
         self.mode_panel.add_event_handler("x-chip", self._mode)
         for tb in (self.r1, self.r2, self.r3):
             tb.add_event_handler("pressed_enter", self._enter)
-        self._phase("start")
+        self._phase("step" if only else "start")
 
     # ---- helpers
     def _u(self, cm):
@@ -97,6 +98,7 @@ class MeasureSession(MeasureSessionTemplate):
         tip = ALONE.get(f["key"]) if self.mode == "alone" else None
         self.m_tip.text = ("On your own: " + tip) if tip else ""
         self.m_tip.visible = bool(tip)
+        self.m_other.text = "Another way: " + f["other"]
         self.diagram.focus(f["key"])
         u = "in" if self.unit == "in" else "cm"
         self.r1_label.text, self.r2_label.text, self.r3_label.text = "First reading (%s)" % u, "Again, from the start (%s)" % u, "Once more (%s)" % u
@@ -189,7 +191,9 @@ class MeasureSession(MeasureSessionTemplate):
         self.done_title.text = "Mission complete: %d of %d measured." % (n, len(self._defs)) if n else "Nothing measured yet."
         merged = dict(self._cur)
         merged.update(self.got)
-        warn = [str(w) for w in window.MY.measure.check(my.to_js(merged))] if merged else []
+        sure = my.to_js(window.UI.store.get("sure", []) or [])
+        open_ = json.loads(window.JSON.stringify(window.MY.openDoubts(my.to_js(merged), sure))) if merged else []
+        warn = ["%s: worth a second reading. %s" % (d["title"], d["why"]) for d in open_]
         self.done_warn.text = "\n".join(warn)
         self.done_warn.visible = bool(warn)
         self.use_button.enabled = bool(n)

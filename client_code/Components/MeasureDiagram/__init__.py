@@ -6,7 +6,7 @@ from ._anvil_designer import MeasureDiagramTemplate
 
 
 class MeasureDiagram(MeasureDiagramTemplate):
-    """The measurement figure (SVG drawn by MY.measureDiagram)."""
+    """The measurement figure: focus(key) shows that measurement's own drawing (MY.measureArt, my-check.js)."""
 
     def __init__(self, **properties):
         super().__init__(**properties)

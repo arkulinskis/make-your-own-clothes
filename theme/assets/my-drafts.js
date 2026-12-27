@@ -60,6 +60,20 @@
     return L;
   };
 
+  /* Two sides of a seam that a very unusual combination of numbers would leave more than half a centimetre apart: the
+     shorter one is lengthened at its hem end, along its own line, the way a side seam is trued on the table. */
+  function trueUp(pa, a, pb, b) {
+    var la = MY.edgeLen(pa, a), lb = MY.edgeLen(pb, b), d = Math.abs(la - lb);
+    if (d < 0.5) return;
+    var pc = la < lb ? pa : pb, names = (la < lb ? a : b).split('+'), last = names[names.length - 1], i = -1;
+    pc.segs.forEach(function (s, k) { if (s.name === last) i = k; });
+    if (i < 0) return;
+    var A = pc.nodes[i], n = pc.nodes[(i + 1) % pc.nodes.length], u = G.norm(G.sub(n, n.ci || A));
+    n.x += u.x * d; n.y += u.y * d;
+    if (n.ci) { n.ci.x += u.x * d; n.ci.y += u.y * d; }
+    if (n.co) { n.co.x += u.x * d; n.co.y += u.y * d; }
+  }
+
   /* ------------------------------------------------------------------ the torso block */
   function torso(m, o, fig) {
     var t = {}, C = m.chest, curvy = fig === 'curvy', e = o.ease;
@@ -269,6 +283,7 @@
       bk.line(1.2, t.yw + 2.2, 'hem', { sa: 1 });
       bk.line(1.6, t.yw, 'cb').line(0, t.yc, 'cb');
       var back = bk.close('cb'); bk.grain(bpart * 0.6, 8, bpart * 0.6, t.yw - 2);
+      trueUp(front, 'side', back, 'side');
       return { pieces: [front, back],
         seams: [{ id: 'darts', label: 'Front waist darts', a: 'front.dart1', b: 'front.dart2', mode: 'self' },
           { id: 'cb', label: 'Centre back seam', a: 'back.cb', b: 'back.cb', mode: 'cross' },
@@ -418,7 +433,7 @@
         return pc;
       }
       var cYB = cY + 0.7, back = backLeg(cYB), want = MY.edgeLen(front, 'inseam') - 0.5;
-      for (var bi = 0; bi < 4; bi++) { cYB = MY.clamp(cYB + MY.edgeLen(back, 'inseam') - want, cY - 1, Math.min(cY + 4.5, kneeY - 4)); back = backLeg(cYB); }
+      for (var bi = 0; bi < 4; bi++) { cYB = MY.clamp(cYB + MY.edgeLen(back, 'inseam') - want, cY - 1, Math.min(cY + 7.5, kneeY - 4)); back = backLeg(cYB); }
       return { pieces: [front, back],
         seams: [{ id: 'inseam', label: 'Inside leg seams', a: 'front.inseam', b: 'back.inseam', ease: 0.5 },
           { id: 'side', label: 'Outside leg seams', a: 'front.side', b: 'back.side' },
@@ -467,6 +482,7 @@
       bk.line(wqB, t.yw, 'side').curve(wqB, t.yw + 7, hqB, t.yh - 8, hqB, t.yh, 'side').line(hqB + 2, yhem, 'side');
       bk.line(0, yhem, 'hem', { sa: 3 });
       var back = bk.close('cb'); bk.grain(hqB * 0.5, 10, hqB * 0.5, yhem - 8);
+      trueUp(front, t.bd ? 'side+side2' : 'side', back, 'side');
       var bl = (MY.edgeLen(front, 'neck') + MY.edgeLen(back, 'neck') + MY.edgeLen(front, 'armhole') + MY.edgeLen(back, 'armhole')) * 2 + 20;
       var bb = new B('binding', 'Bias binding', { in3d: false, note: 'Cut on the true bias (45°), join strips as needed.' });
       bb.at(0, 0).line(Math.min(bl, 140), 0, 'long').line(Math.min(bl, 140), 3.5, 'end').line(0, 3.5, 'long'); var bind = bb.close('end'); bb.grain(3, 0.5, 6, 3.5);

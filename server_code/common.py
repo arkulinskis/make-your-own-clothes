@@ -84,6 +84,8 @@ def row_by_id(table, row_id):
         return None
     try:
         return table.get_by_id(row_id)
+    except anvil.tables.TransactionConflict:
+        raise  # inside a transaction Anvil has to see this to run it again
     except Exception:
         return None
 

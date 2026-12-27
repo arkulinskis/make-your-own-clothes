@@ -230,19 +230,19 @@
 
   /* ------------------------------------------------------------------ measurements */
   MY.M_FIELDS = [
-    ['height', 'Height', 'Stand against a wall without shoes: top of the head to the floor.', 140, 210],
-    ['chest', 'Chest / bust', 'Around the fullest part of the chest or bust, tape level under the arms. Breathe normally.', 60, 170],
-    ['waist', 'Waist', 'Around the natural waist: the narrowest part, usually a little above the navel. Bend sideways; the crease is the spot.', 50, 170],
-    ['hip', 'Hip / seat', 'Around the fullest part of the hips and seat, feet together.', 70, 180],
-    ['neck', 'Neck', 'Around the base of the neck, with one finger under the tape.', 28, 56],
-    ['shoulder', 'Shoulder width', 'Across the back from one shoulder point (the bony tip) to the other.', 30, 60],
-    ['backLen', 'Back length', 'From the knobbly bone at the base of the neck (the nape) down the spine to the natural waist.', 32, 58],
-    ['armLen', 'Arm length', 'From the shoulder point, over a slightly bent elbow, to the wrist bone.', 44, 76],
-    ['bicep', 'Upper arm', 'Around the fullest part of the upper arm, relaxed.', 18, 56],
-    ['wrist', 'Wrist', 'Around the wrist bone.', 12, 26],
-    ['inseam', 'Inside leg', 'From the crotch down the inside of the leg to the floor, no shoes.', 55, 100],
-    ['rise', 'Body rise', 'Sit on a hard chair: from your side waist straight down to the chair seat.', 18, 40],
-    ['thigh', 'Thigh', 'Around the fullest part of the thigh, just below the crotch.', 35, 95]
+    ['height', 'Height', 'Stand against a wall without shoes: top of the head to the floor.', 100, 220],
+    ['chest', 'Chest / bust', 'Around the fullest part of the chest or bust, tape level under the arms. Breathe normally.', 56, 190],
+    ['waist', 'Waist', 'Around the natural waist: the narrowest part, usually a little above the navel. Bend sideways; the crease is the spot.', 46, 200],
+    ['hip', 'Hip / seat', 'Around the fullest part of the hips and seat, feet together.', 60, 210],
+    ['neck', 'Neck', 'Around the base of the neck, with one finger under the tape.', 24, 60],
+    ['shoulder', 'Shoulder width', 'Across the back from one shoulder point (the bony tip) to the other.', 26, 66],
+    ['backLen', 'Back length', 'From the knobbly bone at the base of the neck (the nape) down the spine to the natural waist.', 26, 62],
+    ['armLen', 'Arm length', 'From the shoulder point, over a slightly bent elbow, to the wrist bone.', 28, 82],
+    ['bicep', 'Upper arm', 'Around the fullest part of the upper arm, relaxed.', 16, 66],
+    ['wrist', 'Wrist', 'Around the wrist bone.', 10, 30],
+    ['inseam', 'Inside leg', 'From the crotch down the inside of the leg to the floor, no shoes.', 30, 110],
+    ['rise', 'Body rise', 'Sit on a hard chair: from your side waist straight down to the chair seat.', 16, 46],
+    ['thigh', 'Thigh', 'Around the fullest part of the thigh, just below the crotch.', 28, 110]
   ];
   MY.FIGURES = [['straight', 'Straight figure', 'Flatter chest, straighter waist: the menswear starting point.'],
                 ['curvy', 'Curved figure', 'A bust and a defined waist: the womenswear starting point, with bust darts.']];
@@ -270,17 +270,9 @@
       if (!d || !d.m) d = { figure: 'straight', size: 'M', m: MY.sizeMeasures('straight', 'M') };
       return d;
     },
-    set: function (d) { UI.store.set('dossier', d); },
+    set: function (d) { UI.store.set('dossier', d); }
     // loading it from the account and saving it there: client_code/my.py (load_measure, save_measure)
-    check: function (m) {  // gentle sanity checks
-      var w = [];
-      if (m.waist > m.hip + 12) w.push('Your waist is much larger than your hip: please check both.');
-      if (m.chest < m.waist - 25) w.push('Your waist is much larger than your chest: please check both.');
-      if (m.shoulder > m.chest * 0.62) w.push('Shoulder width looks wide for this chest. Measure across the back, bone to bone.');
-      if (m.inseam > m.height * 0.56) w.push('Inside leg looks long for your height.');
-      if (m.backLen > m.height * 0.3) w.push('Back length looks long: it runs from the nape only to the natural waist.');
-      return w;
-    }
+    // numbers that can't both be true: my-check.js (MY.openDoubts)
   };
 
   /* ------------------------------------------------------------------ codenames */

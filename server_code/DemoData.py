@@ -6,6 +6,7 @@ real drafts: the browser redrafts them from pattern + size + options, exactly li
 """
 import datetime as dt
 
+import anvil.tables as tables
 from anvil.tables import app_tables
 
 from . import common as C
@@ -85,6 +86,13 @@ def state():
 
 
 def ensure_loaded():
+    if state() == "never":
+        _first_load()
+
+
+@tables.in_transaction
+def _first_load():
+    """Two people can open the Showroom for the first time at the same moment: only one of them may load the demo."""
     if state() == "never":
         load()
 
