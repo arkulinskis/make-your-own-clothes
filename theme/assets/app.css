@@ -308,6 +308,7 @@ a.ui-card, .ui a.ui-card { color: inherit !important; text-decoration: none; }
 #my-print { display: none; }
 html.my-printing .ui-shell, html.my-printing .ui-toasts, html.my-printing .ui-modal-wrap { display: none !important; }
 html.my-printing #my-print { display: block; }
+html.my-printing { background: #fff !important; color-scheme: light !important; }
 html.my-printing body { background: #fff !important; background-image: none !important; }
 #my-print .pg { page-break-after: always; break-after: page; position: relative; overflow: hidden; }
 #my-print .pg:last-child { page-break-after: auto; }
@@ -1524,12 +1525,12 @@ a.ui-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--
 @media (max-width: 460px) { .buy-row { grid-template-columns: 26px minmax(0, 1fr); } .anvil-role-buy-q { grid-column: 2; text-align: left; } }
 
 /* ---------- plain printed sheets (MY.printSheet) ---------- */
-#my-print.my-sheet { font: 11pt/1.45 Georgia, serif; color: #111; --c-ink: #111; --c-red: #111; --c-good: #111; --c-tissue: #fff; --c-surface: #fff; --c-rule: #111; --c-line: #999; }
-#my-print.my-sheet h1 { font: 700 18pt Georgia, serif; margin: 0 0 6pt; color: #111; } #my-print.my-sheet h2 { font: 700 13pt Georgia, serif; margin: 12pt 0 4pt; color: #111; }
-#my-print.my-sheet p, #my-print.my-sheet li { color: #111; margin: 0 0 4pt; }
-#my-print.my-sheet .pr-art svg { height: 9cm; width: auto; display: block; margin: 0 auto; }
-#my-print.my-sheet section { break-inside: avoid; } #my-print.my-sheet table { border-collapse: collapse; } #my-print.my-sheet td { border-bottom: .5pt solid #999; padding: 2pt 18pt 2pt 0; }
-#my-print.my-sheet td:nth-child(2) { font-weight: 700; } #my-print.my-sheet .pr-buy td:nth-child(2) { font-weight: 400; } #my-print.my-sheet .pr-buy td:nth-child(3) { font-weight: 700; white-space: nowrap; }
+#my-print.pr-sheet { font: 11pt/1.45 Georgia, serif; color: #111; --c-ink: #111; --c-red: #111; --c-good: #111; --c-tissue: #fff; --c-surface: #fff; --c-rule: #111; --c-line: #999; }
+#my-print.pr-sheet h1 { font: 700 18pt Georgia, serif; margin: 0 0 6pt; color: #111; } #my-print.pr-sheet h2 { font: 700 13pt Georgia, serif; margin: 12pt 0 4pt; color: #111; }
+#my-print.pr-sheet p, #my-print.pr-sheet li { color: #111; margin: 0 0 4pt; }
+#my-print.pr-sheet .pr-art svg { height: 9cm; width: auto; display: block; margin: 0 auto; }
+#my-print.pr-sheet section { break-inside: avoid; } #my-print.pr-sheet table { border-collapse: collapse; } #my-print.pr-sheet td { border-bottom: .5pt solid #999; padding: 2pt 18pt 2pt 0; }
+#my-print.pr-sheet td:nth-child(2) { font-weight: 700; } #my-print.pr-sheet .pr-buy td:nth-child(2) { font-weight: 400; } #my-print.pr-sheet .pr-buy td:nth-child(3) { font-weight: 700; white-space: nowrap; }
 
 /* ---------- close-ups of the hard steps (my-closeup.js) ---------- */
 /* a printed diagram: the same pale paper in light and dark */

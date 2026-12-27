@@ -153,7 +153,7 @@
       s += '<line x1="' + f2(g[0]) + '" y1="' + f2(g[1]) + '" x2="' + f2(g[2]) + '" y2="' + f2(g[3]) + '" stroke="' + ink + '" stroke-width="' + w * 1.3 + '" marker-start="url(#myArrow)" marker-end="url(#myArrow)"/>';
     }
     if (pc.marks && o.marks !== false) s += marksSvg(pc, ink, w);
-    if (o.label !== false) {
+    if (o.label !== false && !pc.plain) {
       var b = G.bbox(G.outline(pc, 2)), cx = (b.x0 + b.x1) / 2, cy = b.y0 + b.h * 0.42, fs = MY.clamp(Math.min(b.w, b.h) / 9, 1.1, 2.6);
       if (pc.grain) { cx = (pc.grain[0] + pc.grain[2]) / 2 + fs * 0.6; cy = (pc.grain[1] + pc.grain[3]) / 2; }
       var anchor = pc.grain ? 'start' : 'middle';
@@ -419,10 +419,10 @@
     var style = '<style>@page { size: ' + (paperKey === 'letter' ? 'letter' : 'A4') + ' portrait; margin: ' + margin + 'cm; }</style>';
     var letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     var html = style + '<div class="pg intro" style="width:' + tw + 'cm;height:' + th + 'cm">' +
-      '<h1>' + esc((project && project.code) || 'Your pattern') + '</h1><p><b>' + esc(dr.pat.name) + '</b> · ' + esc(project && project.size === 'custom' ? 'made to your measurements' : 'size ' + (project && project.size)) + ' · seam allowance ' + MY.len(sa) + ' included (cut on the solid line, sew on the dashed line).</p>' +
+      '<h1>' + esc((project && project.code) || 'Your pattern') + '</h1><p><b>' + esc(dr.pat.name) + '</b> · ' + (dr.pat.how ? esc(dr.pat.how) : esc(project && project.size === 'custom' ? 'made to your measurements' : 'size ' + (project && project.size)) + ' · seam allowance ' + MY.len(sa) + ' included (cut on the solid line, sew on the dashed line).') + '</p>' +
       '<p>Print at <b>100% / actual size</b> (turn off "fit to page"). Check with a ruler: the squares must measure exactly 5 cm and 2 inches. Trim each page along its dotted border and tape them together by their labels: rows A, B, C… from the top, columns 1, 2, 3… from the left. Each half-diamond on an edge meets its other half on the next page: line them up and the pattern lines run straight across.</p>' +
       '<svg width="12.2cm" height="5.2cm" viewBox="-.06 -.06 12.2 5.2">' + testSquares() + '</svg>' +
-      '<p style="margin-top:10pt"><b>' + g.printed + ' pattern pages</b> (' + rows + ' rows × ' + cols + ' columns' + (g.skipped ? '; the ' + g.skipped + ' grey ' + (g.skipped === 1 ? 'one is' : 'ones are') + ' blank and not printed: leave a gap there' : '') + '):</p>' +
+      '<p style="margin-top:10pt"><b>' + g.printed + (g.printed === 1 ? ' pattern page' : ' pattern pages') + '</b> (' + rows + ' rows × ' + cols + ' columns' + (g.skipped ? '; the ' + g.skipped + ' grey ' + (g.skipped === 1 ? 'one is' : 'ones are') + ' blank and not printed: leave a gap there' : '') + '):</p>' +
       '<svg width="' + Math.min(tw, cols * 3) + 'cm" viewBox="0 0 ' + cols * 10 + ' ' + rows * 14 + '">' + (function () {
         var m = ''; for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) { var on = g.on(r, c);
           m += '<rect x="' + c * 10 + '" y="' + r * 14 + '" width="10" height="14" fill="' + (on ? 'none' : '#ddd') + '" stroke="' + (on ? '#000' : '#aaa') + '" stroke-width=".3"' + (on ? '' : ' stroke-dasharray="1 1"') + '/><text x="' + (c * 10 + 5) + '" y="' + (r * 14 + 8) + '" font-size="4" text-anchor="middle" fill="' + (on ? '#000' : '#999') + '">' + (on ? letters[r % 26] + (c + 1) : '–') + '</text>'; }
@@ -451,7 +451,7 @@
   /* a plain printed page (marks, a shopping list): engine-made markup only, black on white in both themes */
   MY.printSheet = function (html) {
     var host = document.getElementById('my-print'); if (host) host.remove();
-    host = document.createElement('div'); host.id = 'my-print'; host.className = 'my-sheet';
+    host = document.createElement('div'); host.id = 'my-print'; host.className = 'pr-sheet';
     host.innerHTML = '<style>@page { size: ' + (MY.units() === 'in' ? 'letter' : 'A4') + ' portrait; margin: 1.6cm; }</style>' + html;
     document.body.appendChild(host);
     document.documentElement.classList.add('my-printing');

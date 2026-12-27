@@ -295,8 +295,8 @@
       var at = curveOf(s.pts), pts = [], n = Math.ceil(s.len), back = 5, y;
       for (y = 0; y <= n; y++) { var yy = Math.min(y, s.len); pts.push(G.P(at(yy) / 10, yy)); }
       // the strip lies on the garment side of the seam: its curved edge is where to chalk
-      var pc = { id: 'guide' + i, name: s.name, nodes: [G.P(-back - 3, 0)].concat(pts, [G.P(-back - 3, s.len)]), segs: [], pair: false, fold: false, cut: 1, half: 'C', in3d: false, custom: true,
-        grain: [-back, 3, -back, Math.max(6, s.len - 3)], marks: [{ type: 'line', x1: 0, y1: 0, x2: 0, y2: s.len, label: 'lay this line on the old stitching, top end at the ' + s.from }] };
+      var pc = { id: 'guide' + i, name: s.name, nodes: [G.P(-back - 3, 0)].concat(pts, [G.P(-back - 3, s.len)]), segs: [], pair: false, fold: false, cut: 1, half: 'C', in3d: false, custom: true, plain: true,
+        grain: [-back, 3, -back, Math.max(6, s.len - 3)], marks: [{ type: 'line', x1: 0, y1: 0, x2: 0, y2: s.len, label: s.name + ': dashed line on the old stitching, top end at the ' + s.from }] };
       pc.nodes.forEach(function () { pc.segs.push({ name: 'edge' }); });
       return pc;
     });
@@ -304,7 +304,7 @@
   };
   MY.alterPrintGuide = function (o) {
     var plan = MY.alterPlan(o), dr = MY.alterGuide(o, plan);
-    dr.pat.name = 'Chalk guides: lay the dashed line on the old stitching and chalk along the curved edge';
+    dr.pat.name = 'Chalk guides'; dr.pat.how = 'Cut on the solid line, lay the dashed line on the old stitching, and chalk along the curved edge.';
     MY.printPattern(dr, { code: 'Alter what you own', size: 'custom' }, 0, MY.units() === 'in' ? 'letter' : 'a4');
   };
   MY.alterPrintSheet = function (o, title) {
